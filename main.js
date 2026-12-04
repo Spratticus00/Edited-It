@@ -10,6 +10,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // app:// behaves like a secure website, so the on-device speech recognizer can use fast multi-threaded WebAssembly.
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } }]);
 
+// AppImages can't use Chromium's setuid sandbox helper, and newer Ubuntu releases block the
+// namespace sandbox for unpackaged apps, so the AppImage would refuse to start. The .deb sets
+// the helper up properly and keeps the sandbox.
+if (process.platform === 'linux' && process.env.APPIMAGE) app.commandLine.appendSwitch('no-sandbox');
+
 // Let clips start playing as soon as the editor asks, like a native app.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 

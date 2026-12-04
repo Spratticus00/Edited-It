@@ -1,8 +1,8 @@
 {
   "name": "edited-it",
   "productName": "Edited It",
-  "version": "1.2.0",
-  "description": "A simple, friendly video editor for Mac and Windows.",
+  "version": "1.2.1",
+  "description": "A simple, friendly video editor for Mac, Windows and Linux.",
   "main": "main.js",
   "author": "Spratticus00",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "dist": "electron-builder --publish never",
     "dist:mac": "electron-builder --mac --publish never",
     "dist:win": "electron-builder --win --publish never",
-    "assets": "bash scripts/prepare-assets.sh"
+    "assets": "bash scripts/prepare-assets.sh",
+    "dist:linux": "electron-builder --linux --publish never"
   },
   "devDependencies": {
     "electron": "^45.0.0",
@@ -71,6 +72,49 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Edited It"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "synopsis": "A simple, friendly video editor",
+      "maintainer": "Spratticus00 <Spratticus00@users.noreply.github.com>",
+      "executableName": "edited-it",
+      "desktop": {
+        "entry": {
+          "Name": "Edited It",
+          "Comment": "Edit videos",
+          "Categories": "AudioVideo;Video;AudioVideoEditing;",
+          "StartupWMClass": "Edited It"
+        }
+      },
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Edited-It-${version}-linux-${arch}.${ext}"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
     }
   }
 }

@@ -73,6 +73,11 @@ jobs:
           - os: windows-latest
             target: --win
             files: dist/*.exe
+          - os: ubuntu-latest
+            target: --linux
+            files: |
+              dist/*.AppImage
+              dist/*.deb
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -118,5 +123,7 @@ jobs:
             - **Mac with Apple chip (M1 or newer):** `Edited-It-…-mac-arm64.dmg`
             - **Mac with Intel chip:** `Edited-It-…-mac-x64.dmg`
             - **Windows:** `Edited-It-…-windows-setup.exe`
+            - **Linux (any distro):** `Edited-It-…-linux-x86_64.AppImage`
+            - **Ubuntu / Debian:** `Edited-It-…-linux-amd64.deb`
 
             These builds aren't code-signed, so your computer will warn you the first time. See the [install steps](https://github.com/${{ github.repository }}#install) for how to open it.

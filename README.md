@@ -2,7 +2,7 @@
 
 <h1 align="center">Edited It</h1>
 
-<p align="center">A simple, friendly video editor for Mac and Windows.<br>Trim, cut, add music and sound effects, text, captions, transitions and effects, then export.</p>
+<p align="center">A simple, friendly video editor for Mac, Windows and Linux.<br>Trim, cut, add music and sound effects, text, captions, transitions and effects, then export.</p>
 
 <p align="center"><a href="../../releases/latest"><b>⬇ Download the latest version</b></a></p>
 
@@ -46,7 +46,26 @@ These builds aren't code-signed (signing costs money every year), so your comput
 2. If you see **"Windows protected your PC"**, click **More info**, then **Run anyway**.
 3. Follow the installer. Edited It is added to the Start menu and your desktop.
 
-To uninstall, use **Settings → Apps** on Windows, or drag the app from Applications to the Trash on Mac.
+### Linux (64-bit)
+
+**Ubuntu, Debian, Mint, Pop!_OS:** download `Edited-It-…-linux-amd64.deb`, then double-click it or run:
+
+```bash
+sudo apt install ./Edited-It-*-linux-amd64.deb
+```
+
+Edited It then appears in your app menu.
+
+**Any other distro:** download `Edited-It-…-linux-x86_64.AppImage`, then:
+
+```bash
+chmod +x Edited-It-*-linux-x86_64.AppImage
+./Edited-It-*-linux-x86_64.AppImage
+```
+
+If the AppImage says it can't find `libfuse.so.2`, install FUSE 2 (`sudo apt install libfuse2t64` on Ubuntu 24.04 or newer, `sudo apt install libfuse2` on older versions).
+
+To uninstall, use **Settings → Apps** on Windows, `sudo apt remove edited-it` for the .deb on Linux (or just delete the AppImage), or drag the app from Applications to the Trash on Mac.
 
 ## Good to know
 
