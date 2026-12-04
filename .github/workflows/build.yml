@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install
+      - run: npm install --onnxruntime-node-install-cuda=skip
       - run: bash scripts/prepare-assets.sh
       - name: Make a test clip with a speech synthesizer
         run: |
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 22
 
-      - run: npm install
+      - run: npm install --onnxruntime-node-install-cuda=skip
 
       - name: Bundle fonts, speech library and speech model
         shell: bash
