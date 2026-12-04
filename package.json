@@ -6,8 +6,8 @@
   "main": "main.js",
   "author": "Spratticus00",
   "license": "MIT",
-  "homepage": "https://github.com/Spratticus00/edited-it",
-  "repository": "github:Spratticus00/edited-it",
+  "homepage": "https://github.com/Spratticus00/Edited-It",
+  "repository": "github:Spratticus00/Edited-It",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --publish never",

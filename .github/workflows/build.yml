@@ -1,16 +1,37 @@
 name: Build desktop apps
 
-# Runs when you push a version tag (for example v1.0.0), or by hand from the Actions tab.
+# Runs on every push to main (or by hand from the Actions tab).
+# When the "version" in package.json is new, it also publishes a release with the installers.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**', 'LICENSE']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git ls-remote --tags origin "refs/tags/v$VERSION" | grep -q .; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$VERSION is already released. Change the version in package.json to publish a new release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -54,8 +75,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [version, build]
+    if: needs.version.outputs.exists != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
@@ -64,7 +85,9 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          name: Edited It ${{ github.ref_name }}
+          tag_name: v${{ needs.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Edited It v${{ needs.version.outputs.version }}
           files: installers/*
           body: |
             **Download the file for your computer below.**

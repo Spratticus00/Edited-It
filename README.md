@@ -60,8 +60,8 @@ To uninstall, use **Settings → Apps** on Windows, or drag the app from Applica
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-git clone https://github.com/Spratticus00/edited-it.git
-cd edited-it
+git clone https://github.com/Spratticus00/Edited-It.git
+cd Edited-It
 npm install
 npm start          # run the app
 npm run dist:mac   # build the Mac installer (on a Mac)
@@ -72,13 +72,11 @@ The whole editor is one file, `app/index.html`. `main.js` opens it in a desktop 
 
 ## Releasing a new version
 
-1. Change `"version"` in `package.json` (for example to `1.1.0`) and commit.
-2. Push a matching tag:
-   ```bash
-   git tag v1.1.0
-   git push origin v1.1.0
-   ```
-3. GitHub Actions builds the Mac and Windows installers (about 10 minutes) and attaches them to a new release.
+1. Change `"version"` in `package.json` (for example to `1.1.0`).
+2. Commit and push to `main`.
+3. GitHub Actions builds the Mac and Windows installers (about 10 minutes) and publishes them as release **v1.1.0**.
+
+Pushes that don't change the version still build the installers (you'll find them under the run in the Actions tab), but they don't create a release.
 
 ## License
 

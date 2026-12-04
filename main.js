@@ -2,7 +2,7 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
-const REPO_URL = 'https://github.com/Spratticus00/edited-it';
+const REPO_URL = 'https://github.com/Spratticus00/Edited-It';
 
 // Let clips start playing as soon as the editor asks, like a native app.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
