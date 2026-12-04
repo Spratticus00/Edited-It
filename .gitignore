@@ -2,3 +2,7 @@ node_modules/
 dist/
 .DS_Store
 Thumbs.db
+app/vendor/
+app/models/
+app/fonts/*.ttf
+app/speech.wav

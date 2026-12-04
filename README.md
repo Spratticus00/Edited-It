@@ -14,7 +14,7 @@
 - **Overlays:** picture-in-picture videos and photos you can move, resize, rotate, crop and round off.
 - **Sound:** music and sound-effect lines, volume and fades per clip and per track, and a personal sound-effects folder. Sound effects stay locked to the moment of video they're placed on.
 - **Text and watermarks:** title styles, fonts, colors and backgrounds, plus a text or logo watermark over the whole video.
-- **Captions:** add by hand or import an `.srt` file, then edit, style and move them.
+- **Captions:** generate them automatically with on-device speech recognition (nothing is uploaded, works offline), add them by hand, or import an `.srt` file. Then edit, style and move them.
 - **Effects:** 23 transitions, zoom and pan moves with a chosen focus point, fun effects (shake, glitch, VHS and more), and color filters with grading sliders.
 - **Photos and freeze frames:** set exactly how long each photo or paused frame stays on screen.
 - **Export:** MP4 or WebM at 720p or 1080p.
@@ -51,7 +51,7 @@ To uninstall, use **Settings → Apps** on Windows, or drag the app from Applica
 ## Good to know
 
 - **Saving work:** projects aren't saved yet. Export your video before closing the app.
-- **Auto-captions** use the speech recognition built into Google Chrome, which isn't available in the desktop app. Add captions by hand, or create an `.srt` file with any caption tool and use **Captions → Import .srt**.
+- **Auto-captions** run on your own computer with the open-source [Whisper](https://github.com/openai/whisper) speech model (base size), so nothing is uploaded and they work offline. A minute of video usually takes well under a minute. Accuracy is good for clear speech; fix any misheard words in **Captions** afterwards.
 - **Exports** run in real time: a 2-minute video takes about 2 minutes. Keep the window open until it finishes.
 - **Video formats:** MP4 (H.264), WebM and most MOV files open fine. Some iPhone videos recorded in HEVC may not import on Windows.
 
@@ -63,6 +63,7 @@ You need [Node.js](https://nodejs.org) 20 or newer.
 git clone https://github.com/Spratticus00/Edited-It.git
 cd Edited-It
 npm install
+npm run assets   # downloads the bundled fonts and speech model
 npm start          # run the app
 npm run dist:mac   # build the Mac installer (on a Mac)
 npm run dist:win   # build the Windows installer (on Windows)

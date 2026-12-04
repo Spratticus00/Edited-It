@@ -13,7 +13,7 @@
 @font-face{font-family:"Playfair Display";src:url(fonts/PlayfairDisplay.ttf) format("truetype");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Fredoka";src:url(fonts/Fredoka.ttf) format("truetype");font-weight:300 700;font-display:swap}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka:wght@600&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE: friendly, playful consumer editor — confident, never intimidating
    IDEA: a pocket video app grown up for the desktop: the video on top, colour-coded track lines below, every tool one menu away and never on top of the picture
@@ -1423,9 +1423,10 @@ let capLang=(()=>{try{return localStorage.getItem('editedit.lang')}catch(e){retu
 const LANGS=[['en-US','English (US)'],['en-GB','English (UK)'],['es-ES','Español'],['es-MX','Español (México)'],['fr-FR','Français'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-BR','Português (Brasil)'],['nl-NL','Nederlands'],['ja-JP','日本語'],['ko-KR','한국어'],['zh-CN','中文 (简体)'],['hi-IN','हिन्दी'],['ar-SA','العربية']];
 function capPanel(){const caps=trackClips(capTrack().id);const lang=LANGS.some(l=>l[0]===capLang)?capLang:'en-US';
   return `<div class="pnl-h" style="--tc:${TCOL.caption}"><span class="dot">${ic('cc',16)}</span><div><b>Captions</b><small>${caps.length?`${caps.length} caption${caps.length>1?'s':''} on the video`:'No captions yet'}</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div>
-  <div class="pb"><div class="sec"><h4>Auto-captions</h4><div class="fld"><label for="capLang">Spoken language</label><select id="capLang">${LANGS.map(([v,n])=>`<option value="${v}"${v===lang?' selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="pb"><div class="sec"><h4>Auto-captions</h4><div class="fld"><label for="capLang">Spoken language</label><select id="capLang">${LOCAL_ASR?`<option value="auto"${capLang==='auto'?' selected':''}>Detect automatically</option>`:''}${LANGS.map(([v,n])=>`<option value="${v}"${v===lang&&!(LOCAL_ASR&&capLang==='auto')?' selected':''}>${n}</option>`).join('')}</select></div>
   <label class="chk"><input type="checkbox" id="capReplace" checked> Replace the captions already there</label>
-  <button class="btn pri full" data-do="capAuto">${ic('wand',16)}Generate captions</button><p class="hint">Your video plays through once while it listens. Afterwards, fix any misheard words in the list below.</p></div>
+  ${LOCAL_ASR?`<label class="chk"><input type="checkbox" id="capAll"> Also listen to music and sound effects</label>`:''}
+  <button class="btn pri full" data-do="capAuto">${ic('wand',16)}Generate captions</button><p class="hint">${LOCAL_ASR?'Speech is recognized right here on your computer. Nothing is uploaded and it works offline. Afterwards, fix any misheard words in the list below.':'Your video plays through once while it listens. Afterwards, fix any misheard words in the list below.'}</p></div>
   <div class="sec"><div class="row2"><button class="btn" data-do="capAdd">${ic('plus',15)}Add at playhead</button><button class="btn" data-do="capImport">${ic('import',15)}Import .srt</button></div></div>
   ${caps.length?`<div class="sec"><h4>Edit captions</h4><div class="capl">${caps.map(c=>`<div class="capr"><button class="tm" data-do="capSeek" data-v="${c.id}" title="Go to this caption">${fmt1(c.start)}</button><input type="text" data-capt="${c.id}" value="${esc(c.text)}" spellcheck="true" aria-label="Caption at ${fmt1(c.start)}"><button class="tb" data-do="capStyle" data-v="${c.id}" title="Style, size and position">${ic('wand',14)}</button><button class="tb" data-do="capDel" data-v="${c.id}" title="Delete caption" aria-label="Delete caption">${ic('trash',14)}</button></div>`).join('')}</div>
   <p class="hint">Drag captions on the video to move them, or drag their edges on the Captions line to retime them.</p></div>`:''}</div>`}
@@ -1451,7 +1452,36 @@ const SR_ERR={network:"The speech recognizer couldn't reach its online service. 
   unsupported:"This version of the speech recognizer can only listen to a microphone, not to your video's sound. Update Google Chrome and try there.",none:"Speech recognition isn't built into this window. Open Edited It in Google Chrome to use auto-captions."};
 let capRec=null,capRes=[],capErr=null,capSeg=null,capLive='',capStopping=false,capStopRes=null,capReplace=true;
 function info(title,text){$('#infoT').textContent=title;$('#infoP').textContent=text;step('info');$('#modal').classList.add('on')}
+/* ---------- on-device captions (desktop app): Whisper via transformers.js in a worker ---------- */
+const LOCAL_ASR=location.protocol==='app:'||/[?&]localasr\b/.test(location.search);
+const LANG2={'en-US':'en','en-GB':'en','es-ES':'es','es-MX':'es','fr-FR':'fr','de-DE':'de','it-IT':'it','pt-BR':'pt','nl-NL':'nl','ja-JP':'ja','ko-KR':'ko','zh-CN':'zh','hi-IN':'hi','ar-SA':'ar'};
+let asrWorker=null,asrResolve=null,asrStatus='',asrT0=0,asrEst=30;
+async function mixSpeechAudio(includeAll){const SR=16000,D=projDur(),oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(D*SR)),SR);let n=0;
+  for(const c of S.clips){const m=mediaById(c.mediaId);if(!m||c.freeze!=null||!m.file)continue;if(!(m.kind==='video'||(includeAll&&m.kind==='audio')))continue;const tr=trackById(c.trackId);if(!tr||tr.muted||c.muted)continue;
+    if(m._pcm===undefined){try{m._pcm=await new OfflineAudioContext(1,1,SR).decodeAudioData(await m.file.arrayBuffer())}catch(e){m._pcm=null}}
+    if(!m._pcm)continue;const src=oc.createBufferSource(),g=oc.createGain();src.buffer=m._pcm;g.gain.value=Math.max(.05,Math.min(2,c.volume*tr.volume));src.connect(g);g.connect(oc.destination);src.start(c.start,Math.max(0,c.in),cdur(c));n++}
+  if(!n)return null;return(await oc.startRendering()).getChannelData(0)}
+function endAsr(){busy=null;asrResolve=null;$('#modal').classList.remove('on')}
+async function localCaption(){
+  capReplace=!!(dd.querySelector('#capReplace')||{checked:true}).checked;const all=!!(dd.querySelector('#capAll')||{}).checked,sel_=dd.querySelector('#capLang');if(sel_){capLang=sel_.value;try{localStorage.setItem('editedit.lang',capLang)}catch(x){}}
+  if(!S.clips.some(c=>['video','audio'].includes(mediaById(c.mediaId)?.kind)))return toast('Add a video or audio clip with speech first');
+  closeMenu();pause();busy='asr';sel=null;renderAll();progD=projDur();asrEst=Math.max(15,progD*.6+12);asrT0=performance.now();asrStatus='Getting the sound from your clips…';
+  $('#progT').textContent='Making captions…';step('prog');$('#modal').classList.add('on');$('#expBar').style.width='0';
+  let pcm;try{pcm=await mixSpeechAudio(all)}catch(e){pcm=null}
+  if(busy!=='asr')return;if(!pcm){endAsr();return info('Nothing to listen to','None of the clips on your timeline has sound. If your video has speech, check that its clip and track aren’t muted.')}
+  asrStatus='Starting the speech recognizer…';
+  let res;try{if(!asrWorker)asrWorker=new Worker('asr-worker.js',{type:'module'});
+    res=await new Promise(r=>{asrResolve=r;asrWorker.onmessage=e=>{const d=e.data;if(d.type==='status')asrStatus=d.text;else r(d)};asrWorker.onerror=e=>r({type:'error',message:e.message||'The speech recognizer could not start'});
+      asrWorker.postMessage({type:'run',audio:pcm,language:capLang==='auto'?null:(LANG2[capLang]||null)},[pcm.buffer])})}
+  catch(e){res={type:'error',message:e.message}}
+  if(res.type==='cancel')return;endAsr();
+  if(res.type==='error'){try{asrWorker&&asrWorker.terminate()}catch(e){}asrWorker=null;return info("Auto-captions couldn't finish",'The speech recognizer stopped: '+res.message+' You can still add captions by hand or import an .srt file.')}
+  const list=(res.chunks||[]).map(ch=>{const ts=ch.timestamp||[0,null],a=ts[0]||0,b=ts[1]==null?a+3:ts[1];return{a,b:Math.max(a+.4,b),text:String(ch.text||'').trim()}}).filter(x=>x.text&&!/^[\[(].*[\])]$/.test(x.text));
+  if(!list.length)return info('No speech found',"The recognizer didn't hear any words. Check that the clip's volume is up and the right language is picked, then try again.");
+  buildCaptions(list,capReplace,false);const n=trackClips(capTrack().id).length;toast(`Added ${n} captions. Fix any misheard words in the list.`);openMenu('cap')}
+function cancelAsr(){const r=asrResolve;try{asrWorker&&asrWorker.terminate()}catch(e){}asrWorker=null;endAsr();toast('Auto-captions cancelled');if(r)r({type:'cancel'})}
 async function autoCaption(){
+  if(LOCAL_ASR)return localCaption();
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;capReplace=!!(dd.querySelector('#capReplace')||{checked:true}).checked;
   if(!SR)return info("Auto-captions can't run here",SR_ERR.none+' You can still add captions by hand or import an .srt file.');
   if(!S.clips.some(c=>['video','audio'].includes(mediaById(c.mediaId)?.kind)))return toast('Add a video or audio clip with speech first');
@@ -1547,7 +1577,7 @@ function endExport(chunks,mime){busy=null;rec=null;if(monG)monG.gain.value=1;pau
   if(!chunks||progCancel||!chunks.length){$('#modal').classList.remove('on');if(progCancel)toast('Export cancelled');else if(chunks)toast('Nothing was recorded. Please try again.');return}
   expBlob=new Blob(chunks,{type:mime.split(';')[0]});if(expURL)URL.revokeObjectURL(expURL);expURL=URL.createObjectURL(expBlob);
   $('#expVid').src=expURL;$('#expInfo').textContent=`${expName} · ${(expBlob.size/1048576).toFixed(1)} MB · ${expRes}p`;step('done')}
-function updProg(){if(!progD)return;$('#expBar').style.width=clamp(t/progD*100,0,100)+'%';$('#expTxt').textContent=busy==='caption'?(capLive?`Hearing: “${capLive}”`:`${fmt1(t)} of ${fmt1(progD)} · ${capRes.length} line${capRes.length===1?'':'s'} heard`):`${fmt1(t)} of ${fmt1(progD)} recorded`}
+function updProg(){if(busy==='asr'){const el=(performance.now()-asrT0)/1000;$('#expBar').style.width=Math.min(96,el/asrEst*100)+'%';$('#expTxt').textContent=`${asrStatus} ${Math.floor(el)}s`;return}if(!progD)return;$('#expBar').style.width=clamp(t/progD*100,0,100)+'%';$('#expTxt').textContent=busy==='caption'?(capLive?`Hearing: “${capLive}”`:`${fmt1(t)} of ${fmt1(progD)} · ${capRes.length} line${capRes.length===1?'':'s'} heard`):`${fmt1(t)} of ${fmt1(progD)} recorded`}
 let dlP=null;const getDownloads=()=>dlP||(dlP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null));
 async function saveBlob(blob,name){const dl=await getDownloads();
   if(dl){try{await dl.save({filename:name,data:blob});toast(`Saved ${name}`);return}catch(e){const code=e&&e.code;if(code==='declined')return toast('Save cancelled');if(code==='rate_limited')return toast('One moment, then press Save again');if(code==='host_unavailable')return toast('This app can’t save files here. Open it on a computer to save.');if(code&&!['unavailable','not_granted','capability_disabled','capability_removed'].includes(code))return toast("Couldn't save: "+(e.message||code))}}
@@ -1555,7 +1585,7 @@ async function saveBlob(blob,name){const dl=await getDownloads();
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close'){$('#expVid').pause();$('#modal').classList.remove('on')}
   if(x==='go')startExport();
-  if(x==='cancel'){progCancel=true;if(busy==='export'){if(rec&&rec.state==='recording')rec.stop();else endExport(null)}else if(busy==='caption')finishCaption(true)}
+  if(x==='cancel'){progCancel=true;if(busy==='export'){if(rec&&rec.state==='recording')rec.stop();else endExport(null)}else if(busy==='caption')finishCaption(true);else if(busy==='asr')cancelAsr()}
   if(x==='save'&&expBlob)saveBlob(expBlob,expName);
   if(x==='cfYes'||x==='cfNo'){$('#modal').classList.remove('on');if(cfRes){cfRes(x==='cfYes');cfRes=null}}});
 

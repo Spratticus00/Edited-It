@@ -1,11 +1,37 @@
-// Edited It — desktop shell. Loads the editor (app/index.html) in its own window.
-const { app, BrowserWindow, Menu, shell } = require('electron');
+// Edited It — desktop shell. Serves the editor (app/) from a private app:// address in its own window.
+const { app, BrowserWindow, Menu, shell, protocol } = require('electron');
 const path = require('path');
+const fs = require('fs');
 
 const REPO_URL = 'https://github.com/Spratticus00/Edited-It';
+const APP_DIR = path.join(__dirname, 'app');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.onnx': 'application/octet-stream', '.txt': 'text/plain' };
+
+// app:// behaves like a secure website, so the on-device speech recognizer can use fast multi-threaded WebAssembly.
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } }]);
 
 // Let clips start playing as soon as the editor asks, like a native app.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+function serveApp() {
+  protocol.handle('app', async (request) => {
+    let rel = decodeURIComponent(new URL(request.url).pathname);
+    if (!rel || rel === '/') rel = '/index.html';
+    const file = path.normalize(path.join(APP_DIR, rel));
+    if (!file.startsWith(APP_DIR)) return new Response('Not found', { status: 404 });
+    try {
+      const data = await fs.promises.readFile(file);
+      return new Response(data, { headers: {
+        'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp',
+        'Cross-Origin-Resource-Policy': 'same-origin'
+      } });
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+}
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -20,7 +46,7 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: true }
   });
 
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.loadURL('app://edited/index.html');
   win.once('ready-to-show', () => win.show());
 
   // Keep the layout fixed: no pinch or Ctrl+scroll page zoom.
@@ -32,7 +58,7 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => {
-    if (!url.startsWith('file:')) {
+    if (!url.startsWith('app:')) {
       e.preventDefault();
       if (/^https?:/i.test(url)) shell.openExternal(url);
     }
@@ -55,6 +81,7 @@ function buildMenu() {
 }
 
 app.whenReady().then(() => {
+  serveApp();
   buildMenu();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

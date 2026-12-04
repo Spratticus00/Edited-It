@@ -30,6 +30,27 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+  speech-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install
+      - run: bash scripts/prepare-assets.sh
+      - name: Make a test clip with a speech synthesizer
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          espeak-ng -s 140 -w app/speech.wav "Hello and welcome to my summer trip video. Today we are going to the beach."
+      - name: Install a headless browser
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Recognize the test clip on-device
+        run: node scripts/asr-smoke.mjs
+
   build:
     needs: version
     strategy:
@@ -49,19 +70,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Bundle the text-overlay fonts (open-licensed Google Fonts)
-        shell: bash
-        run: |
-          base=https://raw.githubusercontent.com/google/fonts/main
-          get() { curl -fsSL -o "app/fonts/$1" "$base/$2" || echo "::warning::Could not download $1; the app will fall back to a system font."; }
-          get BebasNeue.ttf ofl/bebasneue/BebasNeue-Regular.ttf
-          get Pacifico.ttf ofl/pacifico/Pacifico-Regular.ttf
-          get PermanentMarker.ttf apache/permanentmarker/PermanentMarker-Regular.ttf
-          get PlayfairDisplay.ttf "ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
-          get Fredoka.ttf "ofl/fredoka/Fredoka%5Bwdth,wght%5D.ttf"
-          ls -la app/fonts
-
       - run: npm install
+
+      - name: Bundle fonts, speech library and speech model
+        shell: bash
+        run: bash scripts/prepare-assets.sh
 
       - name: Build installer (unsigned)
         run: npx electron-builder ${{ matrix.target }} --publish never
@@ -75,7 +88,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, build]
+    needs: [version, speech-test, build]
     if: needs.version.outputs.exists != 'true'
     runs-on: ubuntu-latest
     steps:
