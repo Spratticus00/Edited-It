@@ -62,7 +62,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .sp{flex:1}
 </style>
 <header id="top">
-  <div class="logo"><img src="icon-64.png" width="28" height="28" alt="" style="border-radius:7px;display:block">Edited It</div>
+  <div class="logo"><img src="icon-64.png" width="28" height="28" alt="" style="border-radius:7px;display:block">Edited It<span id="appVer" style="font-size:11px;font-weight:600;color:var(--dim);margin-left:2px"></span></div>
   <input id="pname" value="My video" aria-label="Project name" spellcheck="false">
   <span class="vsep"></span>
   <button class="mb" data-m="clip">Clip<span class="dot"></span></button>
@@ -1453,7 +1453,9 @@ const SR_ERR={network:"The speech recognizer couldn't reach its online service. 
 let capRec=null,capRes=[],capErr=null,capSeg=null,capLive='',capStopping=false,capStopRes=null,capReplace=true;
 function info(title,text){$('#infoT').textContent=title;$('#infoP').textContent=text;step('info');$('#modal').classList.add('on')}
 /* ---------- on-device captions (desktop app): Whisper via transformers.js in a worker ---------- */
-const LOCAL_ASR=location.protocol==='app:'||/[?&]localasr\b/.test(location.search);
+const IS_DESKTOP=/\bElectron\//.test(navigator.userAgent)||location.protocol==='app:';
+const LOCAL_ASR=IS_DESKTOP||/[?&]localasr\b/.test(location.search);
+{const v=new URLSearchParams(location.search).get('v');if(v){const el=document.getElementById('appVer');if(el)el.textContent='v'+v}}
 const LANG2={'en-US':'en','en-GB':'en','es-ES':'es','es-MX':'es','fr-FR':'fr','de-DE':'de','it-IT':'it','pt-BR':'pt','nl-NL':'nl','ja-JP':'ja','ko-KR':'ko','zh-CN':'zh','hi-IN':'hi','ar-SA':'ar'};
 let asrWorker=null,asrResolve=null,asrStatus='',asrT0=0,asrEst=30;
 async function mixSpeechAudio(includeAll){const SR=16000,D=projDur(),oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(D*SR)),SR);let n=0;
@@ -1645,7 +1647,7 @@ getDownloads();
 try{const th=JSON.parse(localStorage.getItem('editedit.theme')||'null');applyTheme(th&&th.bg&&th.acc?th:{...PRESETS.default,preset:'default'})}catch(e){applyTheme({...PRESETS.default,preset:'default'})}
 try{const h=+localStorage.getItem('editedit.tlh');if(h>=200)document.documentElement.style.setProperty('--tlh',Math.min(h,innerHeight-320)+'px')}catch(e){}
 setFill(master);setRes(PREV);updPlay();renderAll();loadSfxFolder();requestAnimationFrame(tick);
-window.__edited={S,get t(){return t},setTime,play,pause,split,del,copySel,paste,duplicate,markIn,markOut,cutSection,undo,redo,addToTimeline,importFiles,select,get sel(){return sel},openMenu,closeMenu,get busy(){return busy},get expBlob(){return expBlob},projDur,nudge,edge,applyTheme,buildCaptions,addToFolder,get sfxFolder(){return sfxFolder},get draft(){return draft},openTrim,get cropMode(){return cropMode},mainTransitionAt,get pps(){return pps},get msel(){return msel},freezeFrame,setLen,addText,get textBoxes(){return textBoxes}};
+window.__edited={autoCaption,get LOCAL_ASR(){return LOCAL_ASR},S,get t(){return t},setTime,play,pause,split,del,copySel,paste,duplicate,markIn,markOut,cutSection,undo,redo,addToTimeline,importFiles,select,get sel(){return sel},openMenu,closeMenu,get busy(){return busy},get expBlob(){return expBlob},projDur,nudge,edge,applyTheme,buildCaptions,addToFolder,get sfxFolder(){return sfxFolder},get draft(){return draft},openTrim,get cropMode(){return cropMode},mainTransitionAt,get pps(){return pps},get msel(){return msel},freezeFrame,setLen,addText,get textBoxes(){return textBoxes}};
 }
 </script>
 </body>

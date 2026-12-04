@@ -6,3 +6,5 @@ app/vendor/
 app/models/
 app/fonts/*.ttf
 app/speech.wav
+app/speech.mp4
+selftest.log

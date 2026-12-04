@@ -13,6 +13,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 // Let clips start playing as soon as the editor asks, like a native app.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+// EDITED_SELFTEST=1 (used by the GitHub build): open the app, caption a test video, print the result and quit.
+const SELFTEST = process.env.EDITED_SELFTEST === '1';
+if (SELFTEST) app.commandLine.appendSwitch('no-sandbox');
+
 function serveApp() {
   protocol.handle('app', async (request) => {
     let rel = decodeURIComponent(new URL(request.url).pathname);
@@ -46,8 +50,9 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: true }
   });
 
-  win.loadURL('app://edited/index.html');
+  win.loadURL('app://edited/index.html?v=' + encodeURIComponent(app.getVersion()));
   win.once('ready-to-show', () => win.show());
+  if (SELFTEST) win.webContents.once('did-finish-load', () => runSelfTest(win));
 
   // Keep the layout fixed: no pinch or Ctrl+scroll page zoom.
   win.webContents.setVisualZoomLevelLimits(1, 1);
@@ -64,6 +69,31 @@ function createWindow() {
     }
   });
   // Exported videos: Electron shows the system "Save As" dialog by default.
+}
+
+async function runSelfTest(win) {
+  const script = `(async () => {
+    const E = window.__edited;
+    const info = { protocol: location.protocol, desktopCaptions: E.LOCAL_ASR, isolated: self.crossOriginIsolated };
+    const buf = await (await fetch('speech.mp4')).arrayBuffer();
+    await E.importFiles([new File([buf], 'speech.mp4', { type: 'video/mp4' })]);
+    if (!E.S.clips.length) return { ok: false, why: 'video did not import', ...info };
+    E.autoCaption();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 180000) {
+      await new Promise(r => setTimeout(r, 500));
+      const caps = E.S.clips.filter(c => c.mediaId === '__cap').map(c => c.text);
+      const infoBox = document.querySelector('[data-step="info"].on #infoP');
+      if (caps.length) return { ok: /beach/i.test(caps.join(' ')), captions: caps, seconds: (Date.now() - t0) / 1000, ...info };
+      if (infoBox && infoBox.textContent) return { ok: false, why: infoBox.textContent, ...info };
+    }
+    return { ok: false, why: 'timed out', ...info };
+  })()`;
+  let result;
+  try { result = await win.webContents.executeJavaScript(script); }
+  catch (e) { result = { ok: false, why: String(e) }; }
+  console.log('SELFTEST ' + JSON.stringify(result));
+  app.exit(result && result.ok ? 0 : 1);
 }
 
 function buildMenu() {
