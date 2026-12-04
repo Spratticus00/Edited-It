@@ -70,6 +70,7 @@ To uninstall, use **Settings → Apps** on Windows, `sudo apt remove edited-it` 
 ## Good to know
 
 - **Saving work:** your project saves itself as you edit (look for **Saved** next to the project name) and reopens where you left off. The app keeps its own copy of your media, so moving or deleting the original files is fine. **File → New project** starts fresh.
+- **Speed:** select a video, overlay, music or sound-effect clip and open **Clip → Speed** for 0.25× to 4× presets, or any speed from 0.1× to 8×. Voices keep their normal pitch unless you turn that off.
 - **Two captions at once:** select captions and choose **Edit → Captions track** to put them on their own line. Each line shows on the video at the same time.
 - **Auto-captions** run on your own computer with the open-source [Whisper](https://github.com/openai/whisper) speech model (base size), so nothing is uploaded and they work offline. A minute of video usually takes well under a minute. Accuracy is good for clear speech; fix any misheard words in **Captions** afterwards.
 - **Exports** run in real time: a 2-minute video takes about 2 minutes. Keep the window open until it finishes. You can export at 720p up to 4K (2160p) when your computer supports it, and split the video into story-length parts for Instagram, Facebook, Snapchat or WhatsApp (60s each) or any length you choose.

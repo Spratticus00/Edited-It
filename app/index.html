@@ -165,7 +165,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 #tlInner{position:relative;min-height:100%}
 .rrow{position:sticky;top:0;z-index:6;display:flex;height:32px;background:var(--p1);border-bottom:1px solid var(--line)}
 .corner{position:sticky;left:0;z-index:7;width:176px;flex:none;background:var(--p1);border-right:1px solid var(--line);display:flex;align-items:center;padding:0 6px;gap:2px}
-.corner span{flex:1;font-size:11.5px;font-weight:700;color:var(--dim);padding-left:6px}
+#tlZoom{flex:1;min-width:0;margin:0 4px}
+.corner span{flex:none;font-size:11.5px;font-weight:700;color:var(--dim);padding-left:6px}
 .corner button{width:26px;height:24px;flex:none;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
 .corner button:hover{background:var(--p3);color:var(--ink)}
 .rlane{flex:1;position:relative;cursor:pointer}
@@ -212,7 +213,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 <section id="tl">
   <div id="tlScroll">
     <div id="tlInner">
-      <div class="rrow"><div class="corner"><span>Tracks</span><button id="zOut" title="Zoom out (−)" aria-label="Zoom out"></button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in"></button><button id="zFit" title="Fit whole video (Ctrl+0)" aria-label="Fit whole video"></button></div><div class="rlane" id="rlane"><canvas id="ruler" height="32"></canvas><div id="phK" title="Drag to move the playhead (← → also work)" role="slider" aria-label="Playhead" tabindex="0"></div></div></div>
+      <div class="rrow"><div class="corner"><span>Tracks</span><input type="range" id="tlZoom" min="0" max="100" step="1" value="50" title="Zoom the tracks closer or farther out (− and + keys)" aria-label="Timeline zoom"><button id="zFit" title="Fit whole video (Ctrl+0)" aria-label="Fit whole video"></button></div><div class="rlane" id="rlane"><canvas id="ruler" height="32"></canvas><div id="phK" title="Drag to move the playhead (← → also work)" role="slider" aria-label="Playhead" tabindex="0"></div></div></div>
       <div id="rows"></div>
       <div id="range"></div>
       <div id="ph"></div>
@@ -268,6 +269,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .styles button b{font-size:17px;line-height:1}
 .styles button.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc)}
 .styles button b{color:var(--cc)}
+.seg.spd{display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,1fr);gap:3px;height:auto;padding:3px}.seg.spd button{min-width:0;height:28px;padding:0 2px;font-size:12px}
 .st-classic b,.st-yellow b{-webkit-text-stroke:3px var(--ca);paint-order:stroke fill}
 .st-box b{background:var(--ca);padding:1px 5px;border-radius:4px}
 .st-pop b{font-weight:900;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:2px 3px 0 var(--ca)}
@@ -485,7 +487,7 @@ const clipById=id=>S.clips.find(c=>c.id===id);
 const trackById=id=>S.tracks.find(x=>x.id===id);
 const TEXTM={id:'__text',kind:'text',name:'Text',duration:Infinity,ready:true,w:16,h:9};
 const mediaById=id=>id==='__cap'?CAPM:id==='__text'?TEXTM:S.media.find(m=>m.id===id);
-const cdur=c=>c.out-c.in,cend=c=>c.start+cdur(c);
+const spd=c=>(c&&c.sp)||1,cdur=c=>(c.out-c.in)/spd(c),cend=c=>c.start+cdur(c),srcAt=(c,T)=>c.in+(T-c.start)*spd(c);
 const mainTrack=()=>S.tracks.find(x=>x.kind==='main');
 const capTrack=()=>S.tracks.find(x=>x.kind==='caption');
 const trackClips=id=>S.clips.filter(c=>c.trackId===id).sort((a,b)=>a.start-b.start);
@@ -499,14 +501,14 @@ function packMain(){let s=0;for(const c of trackClips(mainTrack().id)){c.start=s
 /* sound effects stay locked to the moment of video they were placed on */
 const isSfx=c=>{const tr=trackById(c.trackId);return!!(tr&&tr.aud==='sfx')};
 function anchorSfx(c){const mt=mainTrack(),h=S.clips.find(x=>x.trackId===mt.id&&c.start>=x.start-1e-6&&c.start<cend(x)-1e-6);
-  if(!h){c.link=null;return}c.link=h.freeze!=null?{clipId:h.id,off:c.start-h.start}:{clipId:h.id,mediaId:h.mediaId,src:h.in+(c.start-h.start)}}
+  if(!h){c.link=null;return}c.link=h.freeze!=null?{clipId:h.id,off:c.start-h.start}:{clipId:h.id,mediaId:h.mediaId,src:srcAt(h,c.start)}}
 function reanchor(c){if(isSfx(c))anchorSfx(c);else c.link=null}
 function followLinks(){const mt=mainTrack();if(!mt)return;const ms=S.clips.filter(x=>x.trackId===mt.id);
   for(const c of S.clips){const l=c.link;if(!l)continue;if(!isSfx(c)){c.link=null;continue}
     if(l.off!=null){const h=ms.find(x=>x.id===l.clipId);if(h)c.start=h.start+Math.min(l.off,cdur(h));continue}
     const has=x=>x.freeze==null&&x.mediaId===l.mediaId&&l.src>=x.in-1e-6&&l.src<x.out-1e-6;
     const h=ms.find(x=>x.id===l.clipId&&has(x))||ms.find(has);
-    if(h){c.start=Math.max(0,h.start+(l.src-h.in));if(l.clipId!==h.id)c.link={...l,clipId:h.id}}
+    if(h){c.start=Math.max(0,h.start+(l.src-h.in)/spd(h));if(l.clipId!==h.id)c.link={...l,clipId:h.id}}
     else{const nx=ms.filter(x=>x.freeze==null&&x.mediaId===l.mediaId&&x.in>l.src).sort((a,b)=>a.in-b.in)[0];if(nx)c.start=nx.start}}}
 
 /* ================= history ================= */
@@ -559,10 +561,11 @@ function syncMedia(){
     const [pre,post]=MW[c.id]||[0,0],act=t>=c.start&&t<cend(c),vis=t>=c.start-pre&&t<cend(c)+post,soon=playing&&c.start-pre>t&&c.start-pre-t<1.5;
     if(!vis&&!soon&&!RT.has(c.id))continue;
     const r=rt(c),el=r.el;
-    if(vis){let tg=c.in+(t-c.start);const cl=clamp(tg,0,Math.max(0,m.duration-0.04)),frozen=Math.abs(cl-tg)>1e-6;tg=cl;
+    {const sp=spd(c),kp=c.kp!==false;if(el.playbackRate!==sp)el.playbackRate=sp;if(el.preservesPitch!==kp)el.preservesPitch=kp}
+    if(vis){let tg=srcAt(c,t);const cl=clamp(tg,0,Math.max(0,m.duration-0.04)),frozen=Math.abs(cl-tg)>1e-6;tg=cl;
       if(playing&&!frozen){if(el.paused){if(Math.abs(el.currentTime-tg)>0.05)el.currentTime=tg;playEl(el)}else if(Math.abs(el.currentTime-tg)>0.3)el.currentTime=tg}
       else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-tg)>0.015&&!el.seeking)el.currentTime=tg}}
-    else{if(!el.paused)el.pause();const pt=clamp(c.in-pre,0,m.duration);if(soon&&Math.abs(el.currentTime-pt)>0.1&&!el.seeking)el.currentTime=pt}
+    else{if(!el.paused)el.pause();const pt=clamp(c.in-pre*spd(c),0,m.duration);if(soon&&Math.abs(el.currentTime-pt)>0.1&&!el.seeking)el.currentTime=pt}
     if(r.g){const tr=trackById(c.trackId);let v=0;
       if(act&&tr&&!tr.muted&&!c.muted){v=c.volume*tr.volume;const lt=t-c.start,d=cdur(c);if(c.fadeIn>0)v*=clamp(lt/c.fadeIn,0,1);if(c.fadeOut>0)v*=clamp((d-lt)/c.fadeOut,0,1)}
       if(Math.abs(r.g.gain.value-v)>0.001)r.g.gain.setTargetAtTime(v,now,0.012)}}}
@@ -841,7 +844,7 @@ function place(n,prefId,want,aud){const m=mediaById(n.mediaId),d=cdur(n);want=Ma
 function laneRows(trId){const cs=trackClips(trId),ends=[],map={};for(const c of cs){let r=ends.findIndex(e=>e<=c.start+1e-6);if(r<0){r=ends.length;ends.push(0)}ends[r]=cend(c);map[c.id]=r}return{map,n:Math.max(1,ends.length)}}
 const RH={main:74,overlay:56,audio:52,caption:46};
 function clipHTML(c,row,nrows){const m=mediaById(c.mediaId);if(!m)return'';const name=(m.kind==='caption'||m.kind==='text')?(c.text||'(empty text)'):c.freeze!=null?'Freeze · '+m.name:m.name;
-  const tag=c.muted?'Muted':(m.kind!=='image'&&m.kind!=='caption'&&Math.abs(c.volume-1)>.005?Math.round(c.volume*100)+'%':'');
+  const tag=[spd(c)!==1?spLbl(spd(c)):'',c.muted?'Muted':(m.kind!=='image'&&m.kind!=='caption'&&Math.abs(c.volume-1)>.005?Math.round(c.volume*100)+'%':'')].filter(Boolean).join(' · ');
   const tr=trackById(c.trackId),ovt=tr&&tr.kind==='overlay'&&(c.tIn||c.tOut)?[c.tIn&&'In',c.tOut&&'Out'].filter(Boolean).join(' + '):'';
   const vs=nrows>1?`top:${4+row*30}px;bottom:auto;height:27px;`:'';const cr=c.crop&&(c.crop.l||c.crop.r||c.crop.t||c.crop.b);
   return `<div class="clip${(c.id===sel||msel.has(c.id))?' sel':''}" data-c="${c.id}" style="${vs}left:${c.start*pps}px;width:${Math.max(6,cdur(c)*pps)}px"><canvas></canvas><div class="cl"><span>${esc(name)}</span>${m.kind==='caption'?'':`<i>${fmtDur(cdur(c))}</i>`}${tag?`<i>· ${tag}</i>`:''}${c.rot?`<i>· ${Math.round(c.rot)}°</i>`:''}${cr?'<i>· Cropped</i>':''}${c.motion?`<i>· ${(MOTIONS.find(x=>x[0]===c.motion.type)||['',''])[1]}</i>`:''}${c.fun?`<i>· ${(FUNS.find(x=>x[0]===c.fun.type)||['',''])[1]}</i>`:''}${c.grade&&c.grade.preset!=='none'?`<i>· ${(GRADES.find(x=>x[0]===c.grade.preset)||['',''])[1]}</i>`:''}${c.link?'<i>· Linked</i>':''}${ovt?`<i>· ${ovt}</i>`:''}</div><div class="hd l"></div><div class="hd r"></div></div>`}
@@ -865,9 +868,9 @@ function drawStrip(el,c){
   const w=Math.max(1,Math.min(Math.round(cdur(c)*pps),8000)),h=Math.max(10,el.clientHeight-3),dpr=Math.min(2,devicePixelRatio||1);
   cvs.width=w*dpr;cvs.height=h*dpr;cvs.style.width=w+'px';cvs.style.height=h+'px';const g=cvs.getContext('2d');g.scale(dpr,dpr);
   if(m.kind==='caption'||m.kind==='text')return;
-  if(m.kind==='audio')drawWave(g,m,c.in,1/pps,w,h,tr);
+  if(m.kind==='audio')drawWave(g,m,c.in,spd(c)/pps,w,h,tr);
   else{const ar=(m.w&&m.h)?m.w/m.h:16/9,tw=Math.max(24,h*ar);
-    for(let x=0;x<w;x+=tw){let im=m.img;if(m.kind==='video'){if(!m.thumbs.length)break;const st=c.freeze!=null?c.freeze:c.in+(x+tw/2)/pps;im=m.thumbs[clamp(Math.floor(st/m.duration*m.thumbs.length),0,m.thumbs.length-1)]}if(im)g.drawImage(im,x,0,tw,h)}}
+    for(let x=0;x<w;x+=tw){let im=m.img;if(m.kind==='video'){if(!m.thumbs.length)break;const st=c.freeze!=null?c.freeze:c.in+(x+tw/2)/pps*spd(c);im=m.thumbs[clamp(Math.floor(st/m.duration*m.thumbs.length),0,m.thumbs.length-1)]}if(im)g.drawImage(im,x,0,tw,h)}}
   g.fillStyle='rgba(0,0,0,.5)';
   if(c.fadeIn>0){const fx=Math.min(w,c.fadeIn*pps);g.beginPath();g.moveTo(0,0);g.lineTo(fx,0);g.lineTo(0,h);g.fill()}
   if(c.fadeOut>0){const fx=Math.min(w,c.fadeOut*pps);g.beginPath();g.moveTo(w,0);g.lineTo(w-fx,0);g.lineTo(w,h);g.fill()}}
@@ -940,8 +943,8 @@ function dragClip(e,c,el,mode){
       else{let want=sn(o.start+dt);const we=sn(o.start+dt+d)-d;if(Math.abs(we-(o.start+dt))<Math.abs(want-(o.start+dt))&&snapOn)want=we;want=Math.max(0,want);const s=freeSpot(tr.id,d,want,c.id);if(s!==null&&Math.abs(s-want)<=Math.max(d,1))cand={trackId:tr.id,start:s}}
       const le=rowsEl.querySelector(`.lane[data-t="${cand.trackId}"]`);if(le&&el.parentNode!==le)le.appendChild(el);el.style.left=cand.start*pps+'px';showTip(ev,fmt(cand.start))}
     else{const tr=trackById(c.trackId),isMain=tr.kind==='main';
-      if(mode==='tl'){if(isMain)trimTo(c,'l',o.in+q(dt));else{const ns=sn(o.start+dt);trimTo(c,'l',o.in+(ns-o.start))}}
-      else trimTo(c,'r',isMain?o.out+q(dt):o.in+(sn(o.start+d+dt)-o.start));
+      if(mode==='tl'){if(isMain)trimTo(c,'l',o.in+q(dt)*spd(c));else{const ns=sn(o.start+dt);trimTo(c,'l',o.in+(ns-o.start)*spd(c))}}
+      else trimTo(c,'r',isMain?o.out+q(dt)*spd(c):o.in+(sn(o.start+d+dt)-o.start)*spd(c));
       layoutClips(c.id);if(trimOn)posTrim();showTip(ev,`Length ${fmt(cdur(c))}`)}};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);dragging=false;el.classList.remove('drag');hideTip();
     if(!moved){if(pendingTL){pendingTL=false;renderTimeline()}return}
@@ -950,9 +953,9 @@ function dragClip(e,c,el,mode){
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function trimTo(c,side,v){const tr=trackById(c.trackId),m=mediaById(c.mediaId),isMain=tr.kind==='main',free=overlapOK(tr),others=trackClips(tr.id).filter(x=>x.id!==c.id);
   if(side==='l'){let ni=Math.min(q(v),c.out-FR);if(!ub(c))ni=Math.max(ni,0);
-    if(!isMain){let ns=c.start+(ni-c.in);const lo=free?0:others.filter(x=>cend(x)<=c.start+1e-6).reduce((a,x)=>Math.max(a,cend(x)),0);if(ns<lo){ni+=lo-ns;ns=lo}c.start=ns}c.in=ni}
+    if(!isMain){let ns=c.start+(ni-c.in)/spd(c);const lo=free?0:others.filter(x=>cend(x)<=c.start+1e-6).reduce((a,x)=>Math.max(a,cend(x)),0);if(ns<lo){ni+=(lo-ns)*spd(c);ns=lo}c.start=ns}c.in=ni}
   else{let no=Math.max(q(v),c.in+FR);if(!ub(c))no=Math.min(no,m.duration);
-    if(!isMain&&!free){const ns=others.filter(x=>x.start>=cend(c)-1e-6).reduce((a,x)=>Math.min(a,x.start),Infinity);no=Math.min(no,c.in+(ns-c.start))}c.out=no}
+    if(!isMain&&!free){const ns=others.filter(x=>x.start>=cend(c)-1e-6).reduce((a,x)=>Math.min(a,x.start),Infinity);no=Math.min(no,c.in+(ns-c.start)*spd(c))}c.out=no}
   if(side==='l'&&!isMain)reanchor(c);if(isMain)packMain()}
 function trackDrag(e,row){e.preventDefault();const id=row.dataset.t,rows=[...rowsEl.children],y0=e.clientY;let idx=S.tracks.findIndex(x=>x.id===id);row.classList.add('tdrag');dragging=true;
   const others=rows.filter(r=>r!==row);
@@ -992,7 +995,7 @@ tlScroll.addEventListener('scroll',()=>{drawRuler();updPH();closeCtx()});
 tlScroll.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setZoom(pps*(e.deltaY<0?1.15:1/1.15),e.clientX-tlScroll.getBoundingClientRect().left)}
   else if(!e.shiftKey&&tlScroll.scrollHeight<=tlScroll.clientHeight+1&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();tlScroll.scrollLeft+=e.deltaY}},{passive:false});
 const zToP=v=>4*Math.pow(300,v/100),pToZ=p=>Math.log(p/4)/Math.log(300)*100;
-function setZoom(np,ax){np=clamp(np,4,1200);const sl=tlScroll.scrollLeft;if(ax==null)ax=HEAD+t*pps-sl;const ta=(sl+ax-HEAD)/pps;pps=np;renderTimeline();tlScroll.scrollLeft=Math.max(0,HEAD+ta*pps-ax);drawRuler();updPH();const z=$('#ddZoom');if(z){z.value=pToZ(pps);setFill(z)}}
+function setZoom(np,ax){np=clamp(np,4,1200);const sl=tlScroll.scrollLeft;if(ax==null)ax=HEAD+t*pps-sl;const ta=(sl+ax-HEAD)/pps;pps=np;renderTimeline();tlScroll.scrollLeft=Math.max(0,HEAD+ta*pps-ax);drawRuler();updPH();for(const z of [$('#ddZoom'),$('#tlZoom')])if(z&&document.activeElement!==z){z.value=pToZ(pps);setFill(z)}}
 function fitZoom(){const vw=tlScroll.clientWidth||900;setZoom((vw-HEAD-50)/Math.max(projDur(),2));tlScroll.scrollLeft=0;drawRuler();updPH()}
 
 /* ================= edit operations ================= */
@@ -1017,7 +1020,7 @@ function split(){
   let c=sel&&clipById(sel);const inside=x=>t>x.start+FR/2&&t<cend(x)-FR/2;
   if(!c||!inside(c))c=trackClips(mainTrack().id).find(inside)||S.clips.find(inside);
   if(!c)return toast('Move the playhead over a clip, then split');
-  edit(()=>{const n={...c,id:uid(),tIn:null},cut=c.in+(t-c.start);n.in=cut;n.start=t;n.fadeIn=0;c.out=cut;c.fadeOut=0;n.tOut=c.tOut;c.tOut=null;S.clips.push(n);reanchor(c);reanchor(n);sel=n.id})}
+  edit(()=>{const n={...c,id:uid(),tIn:null},cut=srcAt(c,t);n.in=cut;n.start=t;n.fadeIn=0;c.out=cut;c.fadeOut=0;n.tOut=c.tOut;c.tOut=null;S.clips.push(n);reanchor(c);reanchor(n);sel=n.id})}
 function del(){if(msel.size>1){const ids=new Set(msel);draft=null;edit(()=>{S.clips=S.clips.filter(x=>!ids.has(x.id));sel=null;msel=new Set()});return toast(`Deleted ${ids.size} clips. Ctrl+Z brings them back.`)}
   const c=sel&&clipById(sel);if(!c)return toast('Select a clip first');draft=null;edit(()=>{S.clips=S.clips.filter(x=>x!==c);sel=null});toast('Clip deleted. Ctrl+Z brings it back.')}
 function copySel(){const c=sel&&clipById(sel);if(!c)return toast('Select a clip first');clipboard={...c};updMenuDots();toast('Copied. Move the playhead and press Ctrl+V to paste.')}
@@ -1036,9 +1039,9 @@ function removeRange(a,b){const L=b-a,out=[],fresh=[];
   for(const c of S.clips){const s=c.start,e=cend(c);
     if(e<=a+1e-6)out.push(c);else if(s>=b-1e-6){c.start-=L;out.push(c)}
     else if(s>=a-1e-6&&e<=b+1e-6){}
-    else if(s<a&&e>b){const r={...c,id:uid(),in:c.in+(b-s),start:a,fadeIn:0,tIn:null,link:c.link?{...c.link}:null};fresh.push(r);c.out=c.in+(a-s);c.fadeOut=0;c.tOut=null;out.push(c,r)}
-    else if(s<a){c.out=c.in+(a-s);out.push(c)}
-    else{c.in=c.in+(b-s);c.start=a;out.push(c)}}
+    else if(s<a&&e>b){const r={...c,id:uid(),in:srcAt(c,b),start:a,fadeIn:0,tIn:null,link:c.link?{...c.link}:null};fresh.push(r);c.out=srcAt(c,a);c.fadeOut=0;c.tOut=null;out.push(c,r)}
+    else if(s<a){c.out=srcAt(c,a);out.push(c)}
+    else{c.in=srcAt(c,b);c.start=a;out.push(c)}}
   S.clips=out.filter(c=>cdur(c)>FR/2);packMain();fresh.forEach(reanchor);if(sel&&!clipById(sel))sel=null}
 function cutSection(){const{a,b}=marks;if(a==null||b==null||b<=a)return toast('First mark the part to remove: Mark in (I) at its start, Mark out (O) at its end. Or Shift-drag on the ruler.');
   edit(()=>removeRange(a,b));marks={a:null,b:null};setTime(a);updRange();toast(`Removed ${fmtDur(b-a)} from the video. Ctrl+Z brings it back.`)}
@@ -1048,8 +1051,8 @@ function freezeFrame(len=2){
   if(!c)return toast('Move the playhead onto a video, then choose Freeze frame');
   const tr=trackById(c.trackId),isMain=tr.kind==='main';let fid;const T=q(t);
   const shiftAfter=(from,ex)=>{for(const x of S.clips)if(x.trackId===tr.id&&x.id!==ex&&x.start>=from-1e-6)x.start+=len};
-  edit(()=>{const f={...c,id:uid(),in:0,out:len,fadeIn:0,fadeOut:0,tIn:null,tOut:null,link:null};fid=f.id;
-    if(T>c.start+FR/2&&T<cend(c)-FR/2){const cut=c.in+(T-c.start),n={...c,id:uid(),tIn:null,in:cut,start:T,fadeIn:0,link:null};f.freeze=cut;n.tOut=c.tOut;c.tOut=null;c.out=cut;c.fadeOut=0;S.clips.push(n);
+  edit(()=>{const f={...c,id:uid(),sp:1,in:0,out:len,fadeIn:0,fadeOut:0,tIn:null,tOut:null,link:null};fid=f.id;
+    if(T>c.start+FR/2&&T<cend(c)-FR/2){const cut=srcAt(c,T),n={...c,id:uid(),tIn:null,in:cut,start:T,fadeIn:0,link:null};f.freeze=cut;n.tOut=c.tOut;c.tOut=null;c.out=cut;c.fadeOut=0;S.clips.push(n);
       if(isMain)f.start=T-0.0002;else{shiftAfter(T,f.id);f.start=T}}
     else if(T<=c.start+FR/2){f.freeze=c.in;if(isMain)f.start=c.start-0.0002;else{shiftAfter(c.start,f.id);f.start=c.start}}
     else{f.freeze=Math.max(c.in,c.out-FR);const e=cend(c);if(isMain)f.start=e-0.0001;else{shiftAfter(e,f.id);f.start=e}}
@@ -1089,6 +1092,7 @@ function applyDraft(){if(!draft)return;pushHist(draft.pre);draft=null;renderAll(
 function cancelDraft(silent,notice){if(!draft)return;const c=clipById(draft.id);if(c)for(const k of draft.keys)c[k]=draft.before[k];draft=null;packMain();if(notice)toast('Unapplied changes were discarded');if(!silent){renderTimeline();refreshPanel()}}
 function relevant(c,k,ref){const m=mediaById(c.mediaId),tr=trackById(c.trackId);if(!m||!tr)return false;
   if(['volume','muted','fadeIn','fadeOut'].includes(k))return m.kind==='video'||m.kind==='audio';
+  if(k==='sp'||k==='kp')return(m.kind==='video'||m.kind==='audio')&&c.freeze==null;
   if(k==='rot')return m.kind==='video'||m.kind==='image'||m.kind==='text';
   if(k==='motion'||k==='fun')return m.kind==='video'||m.kind==='image'||m.kind==='text';
   if(k==='grade')return m.kind==='video'||m.kind==='image';
@@ -1102,13 +1106,13 @@ function relevant(c,k,ref){const m=mediaById(c.mediaId),tr=trackById(c.trackId);
   if(k==='tIn'||k==='tOut'){const rt_=ref&&trackById(ref.trackId);if(!rt_||tr.kind!==rt_.kind)return false;if(tr.kind==='overlay')return true;
     if(tr.kind==='main'){const ms=trackClips(tr.id),i=ms.indexOf(c);return k==='tIn'?i>0:i===ms.length-1}}
   return false}
-const KNAME={motion:'motion effect',fun:'fun effect',grade:'color',tf:'font',ts:'text size',tc:'text color',tbg:'text background',tbc:'background color',tol:'outline',tsh:'shadow',out:'length',volume:'volume',muted:'mute',fadeIn:'fade in',fadeOut:'fade out',rot:'rotation',x:'position',y:'position',scale:'size',opacity:'opacity',round:'rounded corners',fit:'framing',cs:'caption style',fs:'caption size',cc:'caption text color',ca:'caption accent color',cf:'caption font',cbo:'caption background opacity',cu:'all caps',crop:'crop',cropAR:'crop shape',tIn:'transition',tOut:'transition'};
+const KNAME={motion:'motion effect',fun:'fun effect',grade:'color',tf:'font',ts:'text size',tc:'text color',tbg:'text background',tbc:'background color',tol:'outline',tsh:'shadow',out:'length',volume:'volume',muted:'mute',fadeIn:'fade in',fadeOut:'fade out',rot:'rotation',x:'position',y:'position',scale:'size',opacity:'opacity',round:'rounded corners',fit:'framing',sp:'speed',kp:'voice pitch',cs:'caption style',fs:'caption size',cc:'caption text color',ca:'caption accent color',cf:'caption font',cbo:'caption background opacity',cu:'all caps',crop:'crop',cropAR:'crop shape',tIn:'transition',tOut:'transition'};
 async function applyAll(){if(!draft)return;const c=clipById(draft.id);if(!c)return;const keys=[...draft.keys];
   const targets=S.clips.filter(x=>x.id!==c.id&&keys.some(k=>relevant(x,k,c)));
   const what=[...new Set(keys.map(k=>KNAME[k]))].join(', ');
   if(!targets.length){toast('No other clips can take this change. Applied to this clip.');return applyDraft()}
   const ok=await confirmBox('Apply to all clips?',`Are you sure you want to apply this change to all clips? The ${what} of ${targets.length} other clip${targets.length>1?'s':''} will change to match this one.`,'Apply to all');
-  if(!ok||!draft)return;for(const x of targets)for(const k of keys)if(relevant(x,k,c)){if(k==='out')x.out=x.in+cdur(c);else x[k]=(c[k]&&typeof c[k]==='object')?{...c[k]}:c[k]}packMain();
+  if(!ok||!draft)return;for(const x of targets)for(const k of keys)if(relevant(x,k,c)){if(k==='out')x.out=x.in+cdur(c)*spd(x);else x[k]=(c[k]&&typeof c[k]==='object')?{...c[k]}:c[k]}packMain();
   pushHist(draft.pre);draft=null;renderAll();toast(`Applied to ${targets.length+1} clips`)}
 function updApplyBar(){const b=$('#applyBar');if(!b)return;const on=!!(draft&&draft.id===sel&&draft.keys.size);b.classList.toggle('live',on);
   b.querySelector('span').textContent=on?'Not applied yet':'No changes';b.querySelectorAll('button').forEach(x=>x.disabled=!on)}
@@ -1157,7 +1161,7 @@ document.addEventListener('pointerdown',e=>{if(ctxEl.classList.contains('on')&&!
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 
 const ACT={
-import:()=>$('#file').click(),newProj:()=>newProject(),photos:()=>$('#photoFile').click(),export:()=>openExport(),install:()=>doInstall(),openApp:()=>doOpenApp(),freeze:()=>freezeFrame(),lenSet:v=>setLen(v),
+import:()=>$('#file').click(),newProj:()=>newProject(),photos:()=>$('#photoFile').click(),export:()=>openExport(),install:()=>doInstall(),openApp:()=>doOpenApp(),freeze:()=>freezeFrame(),lenSet:v=>setLen(v),spSet:v=>{const c=sel&&clipById(sel);if(c)setSpeed(c,+v)},
 madd:v=>{const m=mediaById(v);if(m)addToTimeline(m)},
 undo,redo,cut:cutSel,copy:copySel,paste,dup:duplicate,del,
 c_clip:()=>openMenu('clip'),c_fxm:()=>{fxTab='motion';openMenu('fx')},c_fx:()=>{fxTab='trans';openMenu('fx')},
@@ -1169,7 +1173,7 @@ theme:v=>{applyTheme({...PRESETS[v],preset:v});refreshPanel()},
 shape:v=>{if(S.aspect!==v)edit(()=>{applyAspect(v)});refreshPanel()},
 snap:()=>{snapOn=!snapOn;refreshPanel()},zOut:()=>setZoom(pps/1.4),zIn:()=>setZoom(pps*1.4),zFit:()=>fitZoom(),
 apply:()=>applyDraft(),applyAll:()=>applyAll(),cancelDraft:()=>{cancelDraft(false);toast('Changes cancelled')},closePanel:()=>closeMenu(),
-fld:(v,b)=>{const c=sel&&clipById(sel);if(!c)return;const k=b.dataset.k;let val=b.dataset.v;if(val==='true'||val==='false')val=val==='true';else if(!isNaN(+val)&&!['cs','fit','tf','tc','tbg','tbc','tsh','cc','ca','cf'].includes(k))val=+val;if(k==='muted'||k==='round'||k==='tol')val=!c[k];if(k==='cu')val=!capU(c);setField(c,k,val);if(k==='cs'){setField(c,'cc',null);setField(c,'ca',null)}rememberCapCol(c,k);refreshPanel()},
+fld:(v,b)=>{const c=sel&&clipById(sel);if(!c)return;const k=b.dataset.k;let val=b.dataset.v;if(val==='true'||val==='false')val=val==='true';else if(!isNaN(+val)&&!['cs','fit','tf','tc','tbg','tbc','tsh','cc','ca','cf'].includes(k))val=+val;if(k==='muted'||k==='round'||k==='tol')val=!c[k];if(k==='kp')val=c.kp===false;if(k==='cu')val=!capU(c);setField(c,k,val);if(k==='cs'){setField(c,'cc',null);setField(c,'ca',null)}rememberCapCol(c,k);refreshPanel()},
 capColReset:()=>{const c=sel&&clipById(sel);if(!c)return;if(S.capPal)delete S.capPal[c.cs];setField(c,'cc',null);setField(c,'ca',null);setField(c,'cbo',null);refreshPanel()},
 pos:v=>{const c=sel&&clipById(sel);if(!c)return;const tb=mediaById(c.mediaId).kind==='text'&&textBoxes.get(c.id),g=tb?{w:tb.w,h:tb.h}:ovGeom(c),wf=g.w/cv.width,hf=g.h/cv.height,mg=.04,ar=cv.width/cv.height,[r,col]=v;
   setField(c,'x',col==='l'?mg+wf/2:col==='r'?1-mg-wf/2:.5);setField(c,'y',r==='t'?mg*ar+hf/2:r==='b'?1-mg*ar-hf/2:.5)},
@@ -1202,6 +1206,8 @@ dd.addEventListener('input',e=>{const el=e.target;
   if(el.id==='textLen'){const v=parseFloat(el.value);if(v>0)textLen=v;return}
   if(el.id==='fxDur'){fxDur=+el.value;setFill(el);dd.querySelector('[data-l=fxDur]').textContent=fxDur.toFixed(1)+'s';const c=sel&&clipById(sel);if(c&&c[fxSide])setField(c,fxSide,{...c[fxSide],d:fxDur});return}
   const c=sel&&clipById(sel);if(!c)return;
+  if(el.id==='spRange'){setSpeed(c,rToSp(+el.value));setFill(el);return}
+  if(el.id==='spNum'){const v=parseFloat(el.value);if(v>=.1&&v<=8)setSpeed(c,v);return}
   if(el.type==='color'&&el.dataset.k){setField(c,el.dataset.k,el.value);rememberCapCol(c,el.dataset.k);return}
   if(el.dataset.mo){const fc=fxClip();if(!fc||!fc.motion)return;const mo={...fc.motion},k=el.dataset.mo;mo[k]=+el.value;if(k==='from'&&mo.to-mo.from<.1)mo.to=Math.min(cdur(fc),mo.from+.1);if(k==='to'&&mo.to-mo.from<.1)mo.from=Math.max(0,mo.to-.1);setField(fc,'motion',mo);setFill(el);syncMoLabels(fc);drawZPick();return}
   if(el.dataset.fun){const fc=fxClip();if(!fc||!fc.fun)return;setField(fc,'fun',{...fc.fun,str:+el.value});setFill(el);const l=dd.querySelector('[data-l=funstr]');if(l)l.textContent=pct(+el.value);return}
@@ -1228,6 +1234,23 @@ const slider=(k,label,min,max,step,v,f)=>`<div class="fld"><label>${label}<b dat
 const tog=(k,label,on)=>`<button class="tog${on?' on':''}" data-do="fld" data-k="${k}" aria-pressed="${on}">${label}<i></i></button>`;
 const CAPSTY=[['classic','Classic'],['box','Boxed'],['yellow','Yellow'],['pop','Pop'],['minimal','Minimal'],['glow','Glow'],['pill','Pill'],['band','Banner']];
 const CSW=['#ffffff','#16151b','#ffd23f','#ff6b4a','#ff4767','#4fd69c','#4cc9f0','#8b7bff'];
+const SPEEDS=[.25,.5,.75,1,1.25,1.5,2,3,4];
+const spLbl=v=>(Math.round(v*100)/100)+'×';
+function speedSection(c){const v=spd(c);
+  return `<div class="sec"><h4>Speed</h4><div class="seg spd">${SPEEDS.map(x=>`<button data-do="spSet" data-v="${x}" class="${Math.abs(v-x)<.001?'on':''}">${spLbl(x)}</button>`).join('')}</div>
+  <div class="fld" style="margin-top:8px"><label>Custom speed<b data-l="sp">${spLbl(v)}</b></label><input type="range" id="spRange" min="0" max="100" step="1" value="${spToR(v)}" aria-label="Playback speed"></div>
+  <div class="numin" style="margin-bottom:6px"><input type="number" id="spNum" min="0.1" max="8" step="0.05" value="${Math.round(v*100)/100}" aria-label="Speed multiplier"><b>× speed · plays for <span id="spLen">${fmt(cdur(c))}</span></b></div>
+  ${tog('kp','Keep voices at normal pitch',c.kp!==false)}
+  <p class="hint">Below 1× is slow motion, above 1× speeds it up. The clip gets shorter or longer on the timeline to match. Apply all sets every video and audio clip to this speed.</p></div>`}
+/* slider runs 0.1× … 8× on a log scale with 1× in the middle */
+const spToR=v=>Math.round(v>=1?50+50*Math.log(v)/Math.log(8):50+50*Math.log10(v)),rToSp=r=>r>=50?Math.pow(8,(r-50)/50):Math.pow(10,(r-50)/50);
+function setSpeed(c,v){v=clamp(Math.round(+v*100)/100,.1,8);if(!(v>0))return;const tr=trackById(c.trackId),old=spd(c);if(Math.abs(v-old)<1e-4)return;
+  if(tr.kind!=='main'&&!overlapOK(tr)){const room=trackClips(tr.id).filter(x=>x.id!==c.id&&x.start>=cend(c)-1e-6).reduce((a,x)=>Math.min(a,x.start),Infinity)-c.start;
+    if((c.out-c.in)/v>room+1e-6){toast(`At ${spLbl(v)} this clip would run into the next one on ${tr.name}. Move that clip first, or put this one on another line.`);return false}}
+  setField(c,'sp',v);packMain();layoutClips(c.id);if(trimOn)posTrim();
+  const l=dd.querySelector('[data-l=sp]');if(l)l.textContent=spLbl(v);const n=dd.querySelector('#spNum');if(n&&document.activeElement!==n)n.value=v;
+  const r=dd.querySelector('#spRange');if(r&&document.activeElement!==r){r.value=spToR(v);setFill(r)}const ln=dd.querySelector('#spLen');if(ln)ln.textContent=fmt(cdur(c));
+  dd.querySelectorAll('.spd button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.v-v)<.001))}
 function clipPanel(){const c=sel&&clipById(sel);
   if(!c)return `<div class="pnl-h"><span class="dot">${ic('sliders',16)}</span><div><b>Clip</b><small>Nothing selected</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div><div class="empty-note">Click a clip on the timeline to change its sound, rotation, size, position or caption style. You can also double-click or right-click a clip.</div>`;
   const m=mediaById(c.mediaId),tr=trackById(c.trackId),kl=c.freeze!=null?'Freeze frame':{video:'Video',audio:tr.aud==='sfx'?'Sound effect':'Audio',image:'Image',caption:'Caption',text:'Text'}[m.kind];
@@ -1244,6 +1267,7 @@ function clipPanel(){const c=sel&&clipById(sel);
     <div class="sec"><h4>Size and place</h4>${slider('fs','Text size',.5,2.2,.05,c.fs,pct)}<div class="seg"><button data-do="capPos" data-v=".12">Top</button><button data-do="capPos" data-v=".5">Middle</button><button data-do="capPos" data-v=".86">Bottom</button></div></div>`}
   if(m.kind==='text')h+=textSection(c);
   if(m.kind==='image'||m.kind==='text'||c.freeze!=null){const L=cdur(c),fz=c.freeze!=null,tx=m.kind==='text';h+=`<div class="sec"><h4>${fz?'Freeze length':tx?'Text length':'Photo length'}</h4><div class="numin" style="margin-bottom:8px"><input type="number" id="lenNum" min="0.1" step="0.1" value="${L.toFixed(1)}" aria-label="Length in seconds"><b>seconds on screen</b></div><div class="fld"><input type="range" id="lenRange" min="0.5" max="30" step="0.1" value="${Math.min(30,L)}" aria-label="Length"></div><div class="seg">${[1,2,3,5,10].map(v=>`<button data-do="lenSet" data-v="${v}" class="${Math.abs(L-v)<.01?'on':''}">${v}s</button>`).join('')}</div><p class="hint">${fz?'How long the video holds on this frame before it carries on.':tx?'How long this text stays on screen.':'How long this photo stays on screen.'} Apply all sets every ${fz?'freeze frame':tx?'text':'photo'} to this length.</p></div>`}
+  if((m.kind==='video'&&c.freeze==null)||m.kind==='audio')h+=speedSection(c);
   if((m.kind==='video'&&c.freeze==null)||m.kind==='audio'){const mx=Math.max(.1,Math.min(5,cdur(c)/2)).toFixed(1);h+=`<div class="sec"><h4>Sound</h4>${tog('muted','Mute this clip',c.muted)}${slider('volume','Volume',0,2,.01,c.volume,pct)}${slider('fadeIn','Fade in',0,mx,.1,c.fadeIn,secs)}${slider('fadeOut','Fade out',0,mx,.1,c.fadeOut,secs)}</div>`}
   if(m.kind==='video'||m.kind==='image'||m.kind==='text')h+=`<div class="sec"><h4>Rotate</h4><div class="rotw"><svg id="wheel" viewBox="0 0 128 128" role="slider" aria-label="Rotation wheel" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${Math.round(c.rot||0)}" tabindex="0"></svg><div class="rotc"><div class="numin"><input type="number" id="rotNum" step="1" value="${Math.round((c.rot||0)*10)/10}" aria-label="Rotation in degrees"><b>°</b></div><div class="seg"><button data-do="rotBy" data-v="-90" title="Rotate left 90°">${ic('rotl',15)}</button><button data-do="rotBy" data-v="90" title="Rotate right 90°">${ic('rot',15)}</button><button data-do="rotSet" data-v="0" title="Reset">0°</button></div><p class="hint" style="margin:0">Drag the wheel or type degrees. Hold Shift to snap to 15°.</p></div></div></div>`;
   if(tr.kind==='main')h+=`<div class="sec"><h4>Framing</h4><div class="seg"><button data-do="fld" data-k="fit" data-v="contain" class="${c.fit!=='cover'?'on':''}">Fit (show all)</button><button data-do="fld" data-k="fit" data-v="cover" class="${c.fit==='cover'?'on':''}">Fill (crop)</button></div><p class="hint">To cut away edges of the picture, use Crop in the View menu.</p></div>`;
@@ -1407,9 +1431,9 @@ function drawTp(c){const cvs=$('#tpCv'),st=$('#tpStrip');if(!cvs)return;const m=
 function posTrim(){const c=sel&&clipById(sel);if(!trimOn||!c||!$('#tpKeep'))return;const x0=tpX(c.in),x1=tpX(c.out),keep=$('#tpKeep');keep.style.left=x0+'px';keep.style.width=Math.max(2,x1-x0)+'px';
   $('#tpL').style.left=(20+x0-20)+'px';$('#tpR').style.left=(20+x1)+'px';
   const m=mediaById(c.mediaId);$('#tpInfo').innerHTML=`Keeping <em>${fmt(cdur(c))}</em>${unbounded(m)?'':` of ${fmt(m.duration)}`} · from ${fmt(Math.max(0,c.in))} to ${fmt(c.out)} in the original`;
-  const mk=$('#tpMark');if(marks.a!=null&&marks.b!=null){const a=c.in+(marks.a-c.start),b=c.in+(marks.b-c.start);const A=Math.max(a,c.in),B=Math.min(b,c.out);if(B>A){mk.style.display='block';mk.style.left=tpX(A)+'px';mk.style.width=(tpX(B)-tpX(A))+'px'}else mk.style.display='none'}else mk.style.display='none';
+  const mk=$('#tpMark');if(marks.a!=null&&marks.b!=null){const a=srcAt(c,marks.a),b=srcAt(c,marks.b);const A=Math.max(a,c.in),B=Math.min(b,c.out);if(B>A){mk.style.display='block';mk.style.left=tpX(A)+'px';mk.style.width=(tpX(B)-tpX(A))+'px'}else mk.style.display='none'}else mk.style.display='none';
   posTrimPH()}
-function posTrimPH(){const c=sel&&clipById(sel),ph=$('#tpPh');if(!c||!ph)return;if(t>=c.start-1e-6&&t<=cend(c)+1e-6){ph.style.display='';ph.style.left=(20+tpX(c.in+(t-c.start)))+'px'}else ph.style.display='none'}
+function posTrimPH(){const c=sel&&clipById(sel),ph=$('#tpPh');if(!c||!ph)return;if(t>=c.start-1e-6&&t<=cend(c)+1e-6){ph.style.display='';ph.style.left=(20+tpX(srcAt(c,t)))+'px'}else ph.style.display='none'}
 function bindTrim(c){
   $('#tpL').addEventListener('pointerdown',()=>{tpCap='l';markCaps()});$('#tpR').addEventListener('pointerdown',()=>{tpCap='r';markCaps()});
   $('#tpStrip').addEventListener('pointerdown',()=>{if(tpCap){tpCap=null;markCaps()}});markCaps();
@@ -1418,7 +1442,7 @@ function bindTrim(c){
       if(after&&(c.in!==b.in||c.out!==b.out||c.start!==b.start)){pushHist(pre);renderAll()}else renderTimeline()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
   drag($('#tpL'),ev=>{trimTo(c,'l',tpSrc(ev.clientX));layoutClips(c.id);posTrim();setTime(c.start);showTip(ev,`Start ${fmt(Math.max(0,c.in))}`)},true);
   drag($('#tpR'),ev=>{trimTo(c,'r',tpSrc(ev.clientX));layoutClips(c.id);posTrim();setTime(Math.max(c.start,cend(c)-FR));showTip(ev,`End ${fmt(c.out)}`)},true);
-  drag($('#tpPhK'),ev=>{const s=clamp(tpSrc(ev.clientX),c.in,c.out-FR);setTime(q(c.start+(s-c.in)))},false);
+  drag($('#tpPhK'),ev=>{const s=clamp(tpSrc(ev.clientX),c.in,c.out-FR);setTime(q(c.start+(s-c.in)/spd(c)))},false);
 }
 let tpCap=null;
 function markCaps(){const l=$('#tpL'),r=$('#tpR'),h=$('#tpCapHint');if(l){l.classList.toggle('on',tpCap==='l');l.setAttribute('aria-pressed',tpCap==='l')}if(r){r.classList.toggle('on',tpCap==='r');r.setAttribute('aria-pressed',tpCap==='r')}
@@ -1553,7 +1577,7 @@ let asrWorker=null,asrResolve=null,asrStatus='',asrT0=0,asrEst=30;
 async function mixSpeechAudio(includeAll){const SR=16000,D=projDur(),oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(D*SR)),SR);let n=0;
   for(const c of S.clips){const m=mediaById(c.mediaId);if(!m||c.freeze!=null||!m.file)continue;if(!(m.kind==='video'||(includeAll&&m.kind==='audio')))continue;const tr=trackById(c.trackId);if(!tr||tr.muted||c.muted)continue;
     if(m._pcm===undefined){try{m._pcm=await new OfflineAudioContext(1,1,SR).decodeAudioData(await m.file.arrayBuffer())}catch(e){m._pcm=null}}
-    if(!m._pcm)continue;const src=oc.createBufferSource(),g=oc.createGain();src.buffer=m._pcm;g.gain.value=Math.max(.05,Math.min(2,c.volume*tr.volume));src.connect(g);g.connect(oc.destination);src.start(c.start,Math.max(0,c.in),cdur(c));n++}
+    if(!m._pcm)continue;const src=oc.createBufferSource(),g=oc.createGain();src.buffer=m._pcm;src.playbackRate.value=spd(c);g.gain.value=Math.max(.05,Math.min(2,c.volume*tr.volume));src.connect(g);g.connect(oc.destination);src.start(c.start,Math.max(0,c.in),c.out-c.in);n++}
   if(!n)return null;return(await oc.startRendering()).getChannelData(0)}
 function endAsr(){busy=null;asrResolve=null;$('#modal').classList.remove('on')}
 async function localCaption(){
@@ -1722,11 +1746,11 @@ function renderAll(){msel=new Set([...msel].filter(id=>clipById(id)));if(sel&&!c
 setBtn('#bUndo','undo');setBtn('#bRedo','redo');setBtn('#bImport2','import','Import media');setBtn('#bExport','export','Export');
 $('#emptyIc').innerHTML=ic('film',32);
 setBtn('#bStart','start','',18);setBtn('#bBack','prev','',18);setBtn('#bFwd','next','',18);setBtn('#bEnd','end','',18);$('#mvIc').innerHTML=ic('vol',16);
-setBtn('#zOut','minus','',14);setBtn('#zIn','plus','',14);setBtn('#zFit','fit','',14);
+setBtn('#zFit','fit','',14);
 document.querySelectorAll('.mb').forEach(b=>b.insertAdjacentHTML('beforeend',ic('chev',13)));
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;$('#bImport2').onclick=()=>$('#file').click();$('#bExport').onclick=openExport;
 $('#bPlay').onclick=toggle;$('#bStart').onclick=()=>setTime(0);$('#bEnd').onclick=()=>setTime(projDur());$('#bBack').onclick=()=>stepFrame(-1);$('#bFwd').onclick=()=>stepFrame(1);
-$('#zOut').onclick=()=>setZoom(pps/1.4);$('#zIn').onclick=()=>setZoom(pps*1.4);$('#zFit').onclick=fitZoom;
+{const z=$('#tlZoom');z.addEventListener('input',()=>{setZoom(zToP(+z.value));setFill(z)});z.value=pToZ(pps);setFill(z)}$('#zFit').onclick=fitZoom;
 const master=$('#master');master.addEventListener('input',()=>{S.master=+master.value;setFill(master);if(masterG)masterG.gain.value=S.master;master.title=`Master volume ${pct(S.master)}`});
 $('#pname').addEventListener('input',e=>{S.name=e.target.value});
 $('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
