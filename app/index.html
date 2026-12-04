@@ -63,7 +63,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 </style>
 <header id="top">
   <div class="logo"><img src="icon-64.png" width="28" height="28" alt="" style="border-radius:7px;display:block">Edited It<span id="appVer" style="font-size:11px;font-weight:600;color:var(--dim);margin-left:2px"></span></div>
-  <input id="pname" value="My video" aria-label="Project name" spellcheck="false">
+  <input id="pname" value="My video" aria-label="Project name" spellcheck="false"><span id="saveSt" title="Your project saves itself on this computer and reopens where you left off" style="font-size:11.5px;color:var(--dim);white-space:nowrap;flex:none"></span>
   <span class="vsep"></span>
   <button class="mb" data-m="clip">Clip<span class="dot"></span></button>
   <button class="mb" data-m="file">File</button>
@@ -267,14 +267,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .styles button{height:54px;border-radius:9px;border:1px solid var(--line);background:#2a2830 repeating-conic-gradient(#ffffff08 0 25%,transparent 0 50%) 0 0/12px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:#cfcbd8;font-weight:600}
 .styles button b{font-size:17px;line-height:1}
 .styles button.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc)}
-.st-classic b{color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill}
-.st-box b{color:#fff;background:#000c;padding:1px 5px;border-radius:4px}
-.st-yellow b{color:#ffd23f;-webkit-text-stroke:3px #000;paint-order:stroke fill}
-.st-pop b{color:#fff;font-weight:900;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:2px 3px 0 #ff4767}
-.st-minimal b{color:#fff;font-weight:500;text-shadow:0 1px 4px #000}
-.st-glow b{color:#fff;text-shadow:0 0 6px #4cc9f0,0 0 12px #4cc9f0}
+.styles button b{color:var(--cc)}
+.st-classic b,.st-yellow b{-webkit-text-stroke:3px var(--ca);paint-order:stroke fill}
+.st-box b{background:var(--ca);padding:1px 5px;border-radius:4px}
+.st-pop b{font-weight:900;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:2px 3px 0 var(--ca)}
+.st-minimal b{font-weight:500;text-shadow:0 1px 4px var(--ca)}
+.st-glow b{text-shadow:0 0 6px var(--ca),0 0 12px var(--ca)}
+.st-pill b{background:var(--ca);padding:2px 9px;border-radius:99px;font-weight:800}
+.st-band b{background:var(--ca);padding:2px 0;width:100%;text-align:center;font-weight:800}
+.fonts button.auto{font:700 13px system-ui,sans-serif}
+.expParts{display:flex;flex-direction:column;gap:5px;margin:8px 0 2px;max-height:190px;overflow:auto}
+.expParts .pr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;cursor:pointer;background:var(--p2)}
+.expParts .pr.on{border-color:var(--acc)}
+.expParts .pr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expParts .pr small{color:var(--dim)}
+#expQ button[disabled]{opacity:.38;cursor:not-allowed}
+#expSplitN{width:70px}
 textarea.capt{width:100%;min-height:62px;resize:vertical;border-radius:9px;border:1px solid var(--line);background:var(--p2);padding:8px 10px;font-size:13.5px;font-weight:600;user-select:text}
-textarea.capt:focus,.capl input:focus,.dd select:focus{outline:none;border-color:var(--acc)}
+textarea.capt:focus,.capl input:focus,.dd select:focus,#expSplit:focus{outline:none;border-color:var(--acc)}
 .applybar{position:sticky;bottom:0;background:var(--p1);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:6px;align-items:center;z-index:2}
 .applybar span{flex:1;font-size:12px;color:var(--mute);line-height:1.25}
 .applybar.live span{color:var(--acc);font-weight:700}
@@ -292,7 +302,7 @@ textarea.capt:focus,.capl input:focus,.dd select:focus{outline:none;border-color
 .capr button.tm{width:62px;height:32px;flex:none;border:0;border-radius:8px;background:var(--p2);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
 .capr button.tm:hover{background:var(--p3)}
 .capr input{flex:1;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--p2);padding:0 8px;font-size:13px;user-select:text}
-.dd select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--p2);padding:0 8px;font-size:13px;width:100%}
+.dd select,#expSplit{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--p2);padding:0 8px;font-size:13px;width:100%}
 .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin:8px 0;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:var(--acc)}
 .full{width:100%}
@@ -367,7 +377,9 @@ textarea.capt:focus,.capl input:focus,.dd select:focus{outline:none;border-color
     <div data-step="opts">
       <h2>Export your video</h2>
       <div class="fld"><label for="expNameIn">File name</label><input type="text" id="expNameIn" spellcheck="false"></div>
-      <div class="fld"><label>Quality</label><div class="seg" id="expQ"><button data-v="720">720p HD</button><button data-v="1080" class="on">1080p Full HD</button></div></div>
+      <div class="fld"><label>Quality</label><div class="seg" id="expQ"></div><p class="hint" id="expQNote" style="margin:6px 0 0"></p></div>
+      <div class="fld"><label for="expSplit">Split for stories</label><select id="expSplit"><option value="0">Don't split — one video</option><option value="60">Instagram Stories · 60s parts</option><option value="60fb">Facebook Stories · 60s parts</option><option value="60sc">Snapchat Stories · 60s parts</option><option value="60wa">WhatsApp Status · 60s parts</option><option value="30">30-second parts</option><option value="15">15-second parts</option><option value="custom">Custom length…</option></select>
+        <div class="numin" id="expSplitC" style="margin-top:6px;display:none"><input type="number" id="expSplitN" min="3" step="1" value="45" aria-label="Seconds per part"><b>seconds per part</b></div><p class="hint" id="expSplitNote" style="margin:6px 0 0"></p></div>
       <div class="fld"><label>Format</label><div class="seg" id="expF"></div></div>
       <label class="chk"><input type="checkbox" id="expListen"> Play sound while exporting</label>
       <p class="note" id="expNote"></p>
@@ -382,8 +394,9 @@ textarea.capt:focus,.capl input:focus,.dd select:focus{outline:none;border-color
     <div data-step="done">
       <h2>Your video is ready</h2>
       <video id="expVid" controls playsinline></video>
+      <div class="expParts" id="expParts"></div>
       <p class="note" id="expInfo"></p>
-      <div class="mbtns"><button class="btn" data-x="close">Done</button><button class="btn pri" data-x="save">Save video</button></div>
+      <div class="mbtns"><button class="btn" data-x="close">Done</button><button class="btn pri" data-x="save" id="expSave">Save video</button></div>
     </div>
     <div data-step="confirm">
       <h2 id="cfT">Apply to all clips?</h2>
@@ -605,7 +618,9 @@ function ovGeom(c){const m=mediaById(c.mediaId),W=cv.width,H=cv.height,k=c.crop|
 const toLocal=(g,p)=>{const dx=p.x-g.cx,dy=p.y-g.cy,co=Math.cos(-g.r),si=Math.sin(-g.r);return{x:dx*co-dy*si,y:dx*si+dy*co}};
 const active=c=>t>=c.start&&t<cend(c);
 function activeOverlays(){const out=[];for(const tr of S.tracks){if(tr.kind!=='overlay')continue;for(const c of S.clips)if(c.trackId===tr.id&&active(c))out.push(c)}return out}
-function activeCaps(){const tr=capTrack();if(!tr||tr.muted)return[];return S.clips.filter(c=>c.trackId===tr.id&&active(c))}
+const capTracks=()=>S.tracks.filter(x=>x.kind==='caption');
+const allCaps=()=>S.clips.filter(c=>{const tr=trackById(c.trackId);return tr&&tr.kind==='caption'}).sort((a,b)=>a.start-b.start);
+function activeCaps(){const out=[];for(const tr of capTracks().reverse()){if(tr.muted)continue;for(const c of S.clips)if(c.trackId===tr.id&&active(c))out.push(c)}return out}
 /* ---------- effects: motion (zoom/pan), fun, color ---------- */
 const hash=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
 const noise=x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return hash(i)*(1-u)+hash(i+1)*u};
@@ -678,18 +693,28 @@ function drawWatermark(W,H){const w=S.wm;if(!w||!w.on)return;const mg=Math.min(W
 const OFF={};function off(k){let c=OFF[k];if(!c){c=OFF[k]=document.createElement('canvas')}if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}return c}
 const capBoxes=new Map();
 function wrapLines(text,maxW){const out=[];for(const para of String(text).split('\n')){const words=para.split(/\s+/).filter(Boolean);let line='';for(const w of words){const tr=line?line+' '+w:w;if(cx.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr}if(line)out.push(line)}return out.length?out:['']}
+const CAPDEF={classic:{cc:'#ffffff',ca:'#000000',al:'Outline',w:700},box:{cc:'#ffffff',ca:'#000000',al:'Box',w:700,bo:.74},yellow:{cc:'#ffd23f',ca:'#000000',al:'Outline',w:700},pop:{cc:'#ffffff',ca:'#ff4767',al:'Shadow',w:900,u:true},minimal:{cc:'#ffffff',ca:'#000000',al:'Shadow',w:500},glow:{cc:'#ffffff',ca:'#4cc9f0',al:'Glow',w:700},pill:{cc:'#16151b',ca:'#ffd23f',al:'Pill',w:800,bo:1},band:{cc:'#ffffff',ca:'#ff6b4a',al:'Band',w:800,bo:.92}};
+const capD=c=>CAPDEF[c.cs]||CAPDEF.classic;
+const capCol=(c,k)=>c[k]||(S.capPal&&S.capPal[c.cs]&&S.capPal[c.cs][k])||capD(c)[k];
+const capU=c=>c.cu!=null?c.cu:!!capD(c).u;
+const capBo=c=>c.cbo!=null?c.cbo:(capD(c).bo??1);
+function capFont(c,px){if(c.cf&&c.cf!=='auto'&&TFONTS[c.cf])return TFONTS[c.cf][1].replace('1em',px.toFixed(1)+'px');return `${capD(c).w} ${px.toFixed(1)}px ${FONT}`}
+function hexA(h,a){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return h;const n=parseInt(m[1],16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function drawCaption(c,W,H){
-  const st=c.cs||'classic',base=Math.min(W,H)*0.058*(c.fs||1);let text=c.text||'';if(!text.trim())text=' ';if(st==='pop')text=text.toUpperCase();
-  const wt=st==='minimal'?500:st==='pop'?900:700;cx.font=`${wt} ${base}px ${FONT}`;
+  const st=CAPDEF[c.cs]?c.cs:'classic',base=Math.min(W,H)*0.058*(c.fs||1);let text=c.text||'';if(!text.trim())text=' ';if(capU(c))text=text.toUpperCase();
+  cx.font=capFont(c,base);const fg=capCol(c,'cc'),ac=capCol(c,'ca'),bo=capBo(c);
   const lines=wrapLines(text,W*.86),lh=base*1.25,ws=lines.map(l=>cx.measureText(l).width),bw=Math.max(...ws,base),bh=lines.length*lh;
   const px=c.x*W,top=c.y*H-bh/2;cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+  if(st==='band'){cx.fillStyle=hexA(ac,bo);cx.fillRect(0,top-base*.3,W,bh+base*.6)}
   lines.forEach((l,i)=>{const y=top+lh*(i+.5);
-    if(st==='box'){const pw=base*.4;cx.fillStyle='rgba(0,0,0,.74)';cx.beginPath();cx.roundRect(px-ws[i]/2-pw,y-lh/2,ws[i]+pw*2,lh,base*.18);cx.fill();cx.fillStyle='#fff';cx.fillText(l,px,y);return}
-    if(st==='minimal'){cx.shadowColor='rgba(0,0,0,.85)';cx.shadowBlur=base*.3;cx.fillStyle='#fff';cx.fillText(l,px,y);return}
-    if(st==='glow'){cx.shadowColor='#4cc9f0';cx.shadowBlur=base*.55;cx.fillStyle='#fff';cx.fillText(l,px,y);cx.fillText(l,px,y);return}
-    if(st==='pop'){cx.fillStyle='#ff4767';cx.lineWidth=base*.24;cx.strokeStyle='#ff4767';cx.strokeText(l,px+base*.07,y+base*.09);cx.fillText(l,px+base*.07,y+base*.09)}
-    cx.lineWidth=base*(st==='pop'?.24:.18);cx.strokeStyle='#000';cx.strokeText(l,px,y);cx.fillStyle=st==='yellow'?'#ffd23f':'#fff';cx.fillText(l,px,y)});
-  cx.restore();const pad=base*.4;return{x:px-bw/2-pad,y:top-pad,w:bw+pad*2,h:bh+pad*2}}
+    if(st==='band'){cx.fillStyle=fg;cx.fillText(l,px,y);return}
+    if(st==='box'||st==='pill'){const pw=base*(st==='pill'?.6:.4);cx.fillStyle=hexA(ac,bo);cx.beginPath();cx.roundRect(px-ws[i]/2-pw,y-lh/2+(st==='pill'?base*.04:0),ws[i]+pw*2,lh-(st==='pill'?base*.08:0),st==='pill'?lh/2:base*.18);cx.fill();cx.fillStyle=fg;cx.fillText(l,px,y);return}
+    if(st==='minimal'){cx.shadowColor=hexA(ac,.85);cx.shadowBlur=base*.3;cx.fillStyle=fg;cx.fillText(l,px,y);return}
+    if(st==='glow'){cx.shadowColor=ac;cx.shadowBlur=base*.55;cx.fillStyle=fg;cx.fillText(l,px,y);cx.fillText(l,px,y);return}
+    if(st==='pop'){cx.fillStyle=ac;cx.lineWidth=base*.24;cx.strokeStyle=ac;cx.strokeText(l,px+base*.07,y+base*.09);cx.fillText(l,px+base*.07,y+base*.09);cx.strokeStyle='#000'}
+    else cx.strokeStyle=ac;
+    cx.lineWidth=base*(st==='pop'?.24:.18);cx.strokeText(l,px,y);cx.fillStyle=fg;cx.fillText(l,px,y)});
+  cx.restore();const pad=base*.4;return st==='band'?{x:0,y:top-pad,w:W,h:bh+pad*2}:{x:px-bw/2-pad,y:top-pad,w:bw+pad*2,h:bh+pad*2}}
 let cropD=null;
 function canCrop(c){const m=c&&mediaById(c.mediaId),tr=c&&trackById(c.trackId);return!!(m&&(m.kind==='video'||m.kind==='image')&&tr&&(tr.kind==='main'||tr.kind==='overlay'))}
 function drawCropEditor(c){const W=cv.width,H=cv.height,k=W/(cv.getBoundingClientRect().width||W);cx.fillStyle='#0d0d10';cx.fillRect(0,0,W,H);const s=srcOf(c),m=mediaById(c.mediaId),iw=(s&&s.videoWidth)||m.w,ih=(s&&s.videoHeight)||m.h;
@@ -775,7 +800,7 @@ const toggle=()=>{if(busy)return;playing?pause():play()};
 function setTime(nt){t=clamp(nt,0,projDur());if(playing){playT0=t;playW0=performance.now()}updPH()}
 function updPlay(){const b=$('#bPlay');b.innerHTML=ic(playing?'pause':'play',24);b.setAttribute('aria-label',playing?'Pause':'Play')}
 function tick(now){
-  if(playing){t=playT0+(now-playW0)/1000;const D=projDur();
+  if(playing){t=playT0+(now-playW0)/1000;const D=busy==='export'&&expEnd?Math.min(expEnd,projDur()):projDur();
     if(t>=D){if(busy==='export'){t=Math.max(0,D-0.001);finishExport();pause()}else if(busy==='caption'){t=D;finishCaption(false)}else{t=D;pause()}}}
   syncMedia();draw();updPH();if(busy)updProg();if(openName==='fx')animFx(now);requestAnimationFrame(tick)}
 
@@ -791,8 +816,21 @@ function freeSpot(trackId,d,want,ex){want=Math.max(0,want);if(overlapOK(trackByI
   const ok=s=>s>=-1e-9&&cs.every(c=>s+d<=c.start+1e-6||s>=cend(c)-1e-6);if(ok(want))return want;
   let best=null;for(const c of cs)for(const s of [cend(c),c.start-d])if(ok(s)&&(best===null||Math.abs(s-want)<Math.abs(best-want)))best=s;return best}
 function mainOrderStart(center,ex){for(const x of trackClips(mainTrack().id))if(x.id!==ex&&center<x.start+cdur(x)/2)return x.start-0.0005;return 1e9}
-function newTrack(kind,aud){const base=kind==='overlay'?'Overlay':aud==='sfx'?'Sound FX':'Music';const n=S.tracks.filter(x=>x.kind===kind&&(kind!=='audio'||x.aud===aud)).length+1;const tr=mkTrack(kind,`${base} ${n}`,aud);
-  if(kind==='overlay')S.tracks.splice(1,0,tr);else S.tracks.push(tr);return tr}
+function newTrack(kind,aud){const base=kind==='overlay'?'Overlay':kind==='caption'?'Captions':aud==='sfx'?'Sound FX':'Music';const n=S.tracks.filter(x=>x.kind===kind&&(kind!=='audio'||x.aud===aud)).length+1;const tr=mkTrack(kind,`${base} ${n}`,aud);
+  if(kind==='overlay')S.tracks.splice(1,0,tr);else if(kind==='caption'){const last=capTracks().pop();S.tracks.splice(last?S.tracks.indexOf(last)+1:S.tracks.length,0,tr)}else S.tracks.push(tr);return tr}
+const selCaps=()=>{const ids=new Set([...msel,sel].filter(Boolean));return S.clips.filter(c=>ids.has(c.id)&&mediaById(c.mediaId)?.kind==='caption')};
+/* move chosen captions onto another captions line; they keep their timing and get moved out of the way of captions they now share the screen with */
+function moveCaps(caps,target){let moved=0,skipped=0;
+  for(const c of caps){if(c.trackId===target.id)continue;const s0=freeSpot(target.id,cdur(c),c.start,c.id);if(s0===null||Math.abs(s0-c.start)>1e-6){skipped++;continue}
+    c.trackId=target.id;moved++;if(target!==capTrack()&&Math.abs((c.y??.86)-.86)<.06){c.y=.12;continue}
+    const clash=S.clips.find(o=>o!==c&&mediaById(o.mediaId)?.kind==='caption'&&o.trackId!==target.id&&o.start<cend(c)-1e-6&&cend(o)>c.start+1e-6&&Math.abs((o.y??.86)-(c.y??.86))<.14);
+    if(clash)c.y=(clash.y??.86)>.5?.12:.86}
+  return{moved,skipped}}
+function capTrackAct(v){const caps=selCaps();let res=null,tr=null;
+  edit(()=>{tr=v?trackById(v):newTrack('caption');if(!tr)return false;if(caps.length)res=moveCaps(caps,tr);if(!v&&caps.length&&!res.moved){S.tracks=S.tracks.filter(x=>x!==tr);return false}if(v&&(!res||!res.moved))return false});
+  if(!caps.length){toast(`Added ${tr.name}. Drag captions onto it, or select captions and use Edit → Captions track.`);return}
+  if(!res||!res.moved)return toast('Those captions overlap others on that line at the same time, so they stayed put');
+  toast(`Moved ${res.moved} caption${res.moved>1?'s':''} to ${tr.name}${res.skipped?` (${res.skipped} stayed because of an overlap)`:''}. Captions on different lines show at the same time — drag on the video to place them.`)}
 function place(n,prefId,want,aud){const m=mediaById(n.mediaId),d=cdur(n);want=Math.max(0,want);const pref=trackById(prefId);
   aud=aud||(pref&&pref.aud)||(m.kind==='audio'?(d<8?'sfx':'music'):null);
   const ok=tr=>tr.kind!=='main'&&compatible(m,tr);let cands=S.tracks.filter(ok);
@@ -814,7 +852,7 @@ function renderTimeline(){
   rowsEl.innerHTML=S.tracks.map(tr=>{const L=overlapOK(tr)?laneRows(tr.id):{map:{},n:1};const h=L.n>1?Math.max(RH.audio,8+L.n*30):RH[tr.kind];
     const isCap=tr.kind==='caption',isMain=tr.kind==='main';
     return `<div class="row k-${tr.kind}" style="--tc:${tcol(tr)};height:${h}px" data-t="${tr.id}">
-    <div class="th"><div class="tn">${isMain?`<span class="grip lock" title="Main video always stays the top line">${ic('pin',11)}</span>`:`<span class="grip" data-a="tgrip" title="Drag to move this line up or down">${ic('grip',14)}</span>`}${ic(ticon(tr),14)}<span>${esc(tr.name)}</span>${!isMain&&!isCap?`<button class="tb" data-a="tdel" title="Remove this track" aria-label="Remove ${esc(tr.name)}">${ic('x',13)}</button>`:''}</div>
+    <div class="th"><div class="tn">${isMain?`<span class="grip lock" title="Main video always stays the top line">${ic('pin',11)}</span>`:`<span class="grip" data-a="tgrip" title="Drag to move this line up or down">${ic('grip',14)}</span>`}${ic(ticon(tr),14)}<span>${esc(tr.name)}</span>${!isMain&&!(isCap&&tr===capTrack())?`<button class="tb" data-a="tdel" title="Remove this track" aria-label="Remove ${esc(tr.name)}">${ic('x',13)}</button>`:''}</div>
     <div class="tctl">${isCap?`<button class="tb${tr.muted?' on':''}" data-a="tmute" title="${tr.muted?'Show':'Hide'} captions" aria-label="${tr.muted?'Show':'Hide'} captions">${ic(tr.muted?'eyeoff':'eye',15)}</button><span style="font-size:11px;color:var(--dim)">${tr.muted?'Hidden':'Shown on video'}</span>`:
       `<button class="tb${tr.muted?' on':''}" data-a="tmute" title="${tr.muted?'Unmute':'Mute'} track" aria-label="${tr.muted?'Unmute':'Mute'} ${esc(tr.name)}">${ic(tr.muted?'mute':'vol',15)}</button><input type="range" min="0" max="2" step="0.01" value="${tr.volume}" data-a="tvol" title="Track volume ${Math.round(tr.volume*100)}%" aria-label="${esc(tr.name)} volume">`}</div></div>
     <div class="lane" data-t="${tr.id}">${S.clips.filter(c=>c.trackId===tr.id).map(c=>clipHTML(c,L.map[c.id]||0,L.n)).join('')}${isMain?txBadges():''}</div></div>`}).join('');
@@ -958,7 +996,7 @@ function setZoom(np,ax){np=clamp(np,4,1200);const sl=tlScroll.scrollLeft;if(ax==
 function fitZoom(){const vw=tlScroll.clientWidth||900;setZoom((vw-HEAD-50)/Math.max(projDur(),2));tlScroll.scrollLeft=0;drawRuler();updPH()}
 
 /* ================= edit operations ================= */
-const newClip=(m,d)=>({id:uid(),mediaId:m.id,trackId:null,start:0,in:0,out:d,volume:1,muted:false,fadeIn:0,fadeOut:0,x:.5,y:.5,scale:.42,opacity:1,round:false,fit:'contain',rot:0,text:'',cs:'classic',fs:1,crop:null,cropAR:'free',tIn:null,tOut:null,motion:null,fun:null,grade:null,tf:'sans',ts:1,tc:'#ffffff',tbg:'none',tbc:'#000000',tol:false,tsh:'soft'});
+const newClip=(m,d)=>({id:uid(),mediaId:m.id,trackId:null,start:0,in:0,out:d,volume:1,muted:false,fadeIn:0,fadeOut:0,x:.5,y:.5,scale:.42,opacity:1,round:false,fit:'contain',rot:0,text:'',cs:'classic',fs:1,cc:null,ca:null,cf:'auto',cbo:null,cu:null,crop:null,cropAR:'free',tIn:null,tOut:null,motion:null,fun:null,grade:null,tf:'sans',ts:1,tc:'#ffffff',tbg:'none',tbc:'#000000',tol:false,tsh:'soft'});
 const newCaption=(start,end,text)=>({...newClip(CAPM,Math.max(FR,end-start)),start,text,x:.5,y:.86});
 function defaultDest(m){return m.kind==='audio'?(m.duration<8?'sfx':'music'):m.kind==='image'?'overlay':'main'}
 function addToTimeline(m,dest,at,quiet){
@@ -1045,6 +1083,7 @@ function edge(side,dir){const c=needSel();if(!c)return;const before={in:c.in,out
 function stepFrame(dir){pause();setTime(q(t)+dir*FR)}
 
 /* ================= staged edits (Apply / Apply all) ================= */
+function rememberCapCol(c,k){if((k!=='cc'&&k!=='ca')||mediaById(c.mediaId)?.kind!=='caption'||!c[k])return;S.capPal=S.capPal||{};S.capPal[c.cs]={...(S.capPal[c.cs]||{}),[k]:c[k]}}
 function setField(c,k,v){if(!draft||draft.id!==c.id){if(draft)cancelDraft(false,true);draft={id:c.id,pre:snapState(),before:{...c},keys:new Set()}}c[k]=v;draft.keys.add(k);updApplyBar()}
 function applyDraft(){if(!draft)return;pushHist(draft.pre);draft=null;renderAll();toast('Applied')}
 function cancelDraft(silent,notice){if(!draft)return;const c=clipById(draft.id);if(c)for(const k of draft.keys)c[k]=draft.before[k];draft=null;packMain();if(notice)toast('Unapplied changes were discarded');if(!silent){renderTimeline();refreshPanel()}}
@@ -1058,12 +1097,12 @@ function relevant(c,k,ref){const m=mediaById(c.mediaId),tr=trackById(c.trackId);
   if(k==='x'||k==='y')return tr.kind==='overlay'||m.kind==='caption';
   if(['scale','round'].includes(k))return tr.kind==='overlay'&&m.kind!=='text';if(k==='opacity')return tr.kind==='overlay';
   if(k==='fit')return tr.kind==='main';
-  if(k==='cs'||k==='fs')return m.kind==='caption';
+  if(['cs','fs','cc','ca','cf','cbo','cu'].includes(k))return m.kind==='caption';
   if(k==='out')return!!ref&&(ref.freeze!=null?c.freeze!=null:(mediaById(ref.mediaId).kind===m.kind&&(m.kind==='image'||m.kind==='text')));
   if(k==='tIn'||k==='tOut'){const rt_=ref&&trackById(ref.trackId);if(!rt_||tr.kind!==rt_.kind)return false;if(tr.kind==='overlay')return true;
     if(tr.kind==='main'){const ms=trackClips(tr.id),i=ms.indexOf(c);return k==='tIn'?i>0:i===ms.length-1}}
   return false}
-const KNAME={motion:'motion effect',fun:'fun effect',grade:'color',tf:'font',ts:'text size',tc:'text color',tbg:'text background',tbc:'background color',tol:'outline',tsh:'shadow',out:'length',volume:'volume',muted:'mute',fadeIn:'fade in',fadeOut:'fade out',rot:'rotation',x:'position',y:'position',scale:'size',opacity:'opacity',round:'rounded corners',fit:'framing',cs:'caption style',fs:'caption size',crop:'crop',cropAR:'crop shape',tIn:'transition',tOut:'transition'};
+const KNAME={motion:'motion effect',fun:'fun effect',grade:'color',tf:'font',ts:'text size',tc:'text color',tbg:'text background',tbc:'background color',tol:'outline',tsh:'shadow',out:'length',volume:'volume',muted:'mute',fadeIn:'fade in',fadeOut:'fade out',rot:'rotation',x:'position',y:'position',scale:'size',opacity:'opacity',round:'rounded corners',fit:'framing',cs:'caption style',fs:'caption size',cc:'caption text color',ca:'caption accent color',cf:'caption font',cbo:'caption background opacity',cu:'all caps',crop:'crop',cropAR:'crop shape',tIn:'transition',tOut:'transition'};
 async function applyAll(){if(!draft)return;const c=clipById(draft.id);if(!c)return;const keys=[...draft.keys];
   const targets=S.clips.filter(x=>x.id!==c.id&&keys.some(k=>relevant(x,k,c)));
   const what=[...new Set(keys.map(k=>KNAME[k]))].join(', ');
@@ -1084,11 +1123,15 @@ let installState='unavailable',desktopApi=null;
 const MENUS={
 file(){const vis=S.media.filter(m=>!m.hidden&&m.ready);
   refreshInstall();
-  return mi('import','import','Import media…','Ctrl I')+mi('photos','image','Add photos…')+mi('export','export','Export video…','Ctrl E',!S.clips.length)+(installState==='available'?mi('install','monitor','Install as desktop app'):installState==='installed'?mi('openApp','monitor','Open desktop app')+mi('install','import','Install desktop app again'):'')+
+  return mi('newProj','plus','New project…')+mi('import','import','Import media…','Ctrl I')+mi('photos','image','Add photos…')+mi('export','export','Export video…','Ctrl E',!S.clips.length)+(installState==='available'?mi('install','monitor','Install as desktop app'):installState==='installed'?mi('openApp','monitor','Open desktop app')+mi('install','import','Install desktop app again'):'')+
   `<div class="msep"></div><div class="mh">Media in this project${vis.length?'':' — none yet'}</div><div class="media">${vis.map(m=>`<div class="mrow" draggable="true" data-media="${m.id}" title="Drag onto a track line, or press +">${m.poster?`<img src="${m.poster}" alt="">`:`<span class="ph">${ic(m.kind==='audio'?'music':'film',15)}</span>`}<span class="nm">${esc(m.name)}</span><span class="du">${fmtDur(m.duration)}</span><button class="tb" data-do="madd" data-v="${m.id}" title="Add at the playhead" aria-label="Add ${esc(m.name)}">${ic('plus',15)}</button></div>`).join('')}</div>`},
-edit(){const s=!!(sel&&clipById(sel));return editItems(s)+'<div class="msep"></div><div class="mh">Add a track line</div>'+mi('ntOverlay','layers','Overlay track')+mi('ntMusic','music','Music track')+mi('ntSfx','bolt','Sound FX track')},
+edit(){const s=!!(sel&&clipById(sel));return editItems(s)+'<div class="msep"></div><div class="mh">Add a track line</div>'+mi('ntOverlay','layers','Overlay track')+mi('ntMusic','music','Music track')+mi('ntSfx','bolt','Sound FX track')+capMenuItems()},
 trim(){const c=sel&&clipById(sel);return mi('trimOpen','scissors',c?`Trim “${esc(clipName(c))}”…`:'Trim selected clip…','T',!c,'big')+mi('freeze','freeze','Freeze frame at playhead','F',!S.clips.length)+`<p class="hint" style="padding:2px 10px 8px">${c?'Opens the clip below the video so you can drag its ends, split it, mark a section to cut, and move it frame by frame.':'Select a clip on the timeline first.'}</p>`},
 view(){return viewPanel()},text(){return textPanel()},clip(){return clipPanel()},sfx(){return sfxPanel()},cap(){return capPanel()},fx(){return fxPanel()}};
+function capMenuItems(){const caps=selCaps(),n=caps.length,others=capTracks().filter(tr=>!caps.length||caps.some(c=>c.trackId!==tr.id));
+  let h=mi('capTrack','cc','Captions track');
+  if(n&&others.length)h+=others.map(tr=>mi('capTrackTo','cc',`Move selected to “${esc(tr.name)}”`).replace('data-do="capTrackTo"',`data-do="capTrackTo" data-v="${tr.id}"`)).join('');
+  return h+`<p class="hint" style="padding:2px 10px 8px">${n?`Moves the ${n} selected caption${n>1?'s':''} onto a new captions line. Captions on different lines show on screen at the same time.`:'Select captions first (Shift-click for more) to move them onto their own line so two can show at once.'}</p>`}
 const editItems=s=>mi('undo','undo','Undo','Ctrl Z',!hist.length)+mi('redo','redo','Redo','Ctrl ⇧ Z',!redoSt.length)+'<div class="msep"></div>'+mi('cut','cut','Cut','Ctrl X',!s)+mi('copy','copy','Copy','Ctrl C',!s)+mi('paste','paste','Paste at playhead','Ctrl V',!clipboard)+mi('dup','dup','Duplicate','Ctrl D',!s)+mi('del','trash','Delete','Del',!s);
 const clipName=c=>{const m=mediaById(c.mediaId);return m.kind==='caption'?(c.text||'Caption'):m.kind==='text'?(c.text||'Text'):c.freeze!=null?'Freeze frame · '+m.name:m.name};
 function openMenu(name){if(busy)return;closeCtx();
@@ -1106,7 +1149,7 @@ function updMenuDots(){const c=sel&&clipById(sel);document.querySelector('.mb[da
 
 /* ---------- right-click menu ---------- */
 const ctxEl=$('#ctx');
-function openCtx(x,y,c){select(c.id);ctxEl.innerHTML=mi('c_clip','sliders','Clip settings…')+mi('trimOpen','scissors','Trim…','T')+mi('freeze','freeze','Freeze frame here','F')+mi('c_fx','fx','Effects…')+'<div class="msep"></div>'+editItems(true);
+function openCtx(x,y,c){select(c.id);const isC=mediaById(c.mediaId)?.kind==='caption';ctxEl.innerHTML=mi('c_clip','sliders',isC?'Caption style…':'Clip settings…')+(isC?mi('capTrack','cc','Move to a new captions track'):'')+mi('trimOpen','scissors','Trim…','T')+mi('freeze','freeze','Freeze frame here','F')+mi('c_fx','fx','Effects…')+'<div class="msep"></div>'+editItems(true);
   ctxEl.classList.add('on');const w=ctxEl.offsetWidth,h=ctxEl.offsetHeight;ctxEl.style.left=clamp(x,6,innerWidth-w-6)+'px';ctxEl.style.top=clamp(y,6,innerHeight-h-6)+'px'}
 function closeCtx(){ctxEl.classList.remove('on')}
 ctxEl.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||b.disabled)return;closeCtx();ACT[b.dataset.do]&&ACT[b.dataset.do](b.dataset.v,b)});
@@ -1114,11 +1157,11 @@ document.addEventListener('pointerdown',e=>{if(ctxEl.classList.contains('on')&&!
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 
 const ACT={
-import:()=>$('#file').click(),photos:()=>$('#photoFile').click(),export:()=>openExport(),install:()=>doInstall(),openApp:()=>doOpenApp(),freeze:()=>freezeFrame(),lenSet:v=>setLen(v),
+import:()=>$('#file').click(),newProj:()=>newProject(),photos:()=>$('#photoFile').click(),export:()=>openExport(),install:()=>doInstall(),openApp:()=>doOpenApp(),freeze:()=>freezeFrame(),lenSet:v=>setLen(v),
 madd:v=>{const m=mediaById(v);if(m)addToTimeline(m)},
 undo,redo,cut:cutSel,copy:copySel,paste,dup:duplicate,del,
 c_clip:()=>openMenu('clip'),c_fxm:()=>{fxTab='motion';openMenu('fx')},c_fx:()=>{fxTab='trans';openMenu('fx')},
-ntOverlay:()=>edit(()=>{newTrack('overlay')}),ntMusic:()=>edit(()=>{newTrack('audio','music')}),ntSfx:()=>edit(()=>{newTrack('audio','sfx')}),
+ntOverlay:()=>edit(()=>{newTrack('overlay')}),capTrack:()=>capTrackAct(null),capTrackTo:v=>capTrackAct(v),ntMusic:()=>edit(()=>{newTrack('audio','music')}),ntSfx:()=>edit(()=>{newTrack('audio','sfx')}),
 trimOpen:()=>openTrim(),trimClose:()=>closeTrim(),
 split,markIn,markOut,cutSection,clearMarks,
 nudgeL:()=>nudge(-1),nudgeR:()=>nudge(1),startL:()=>edge('l',-1),startR:()=>edge('l',1),endL:()=>edge('r',-1),endR:()=>edge('r',1),phL:()=>stepFrame(-1),phR:()=>stepFrame(1),
@@ -1126,7 +1169,8 @@ theme:v=>{applyTheme({...PRESETS[v],preset:v});refreshPanel()},
 shape:v=>{if(S.aspect!==v)edit(()=>{applyAspect(v)});refreshPanel()},
 snap:()=>{snapOn=!snapOn;refreshPanel()},zOut:()=>setZoom(pps/1.4),zIn:()=>setZoom(pps*1.4),zFit:()=>fitZoom(),
 apply:()=>applyDraft(),applyAll:()=>applyAll(),cancelDraft:()=>{cancelDraft(false);toast('Changes cancelled')},closePanel:()=>closeMenu(),
-fld:(v,b)=>{const c=sel&&clipById(sel);if(!c)return;const k=b.dataset.k;let val=b.dataset.v;if(val==='true'||val==='false')val=val==='true';else if(!isNaN(+val)&&!['cs','fit','tf','tc','tbg','tbc','tsh'].includes(k))val=+val;if(k==='muted'||k==='round'||k==='tol')val=!c[k];setField(c,k,val);refreshPanel()},
+fld:(v,b)=>{const c=sel&&clipById(sel);if(!c)return;const k=b.dataset.k;let val=b.dataset.v;if(val==='true'||val==='false')val=val==='true';else if(!isNaN(+val)&&!['cs','fit','tf','tc','tbg','tbc','tsh','cc','ca','cf'].includes(k))val=+val;if(k==='muted'||k==='round'||k==='tol')val=!c[k];if(k==='cu')val=!capU(c);setField(c,k,val);if(k==='cs'){setField(c,'cc',null);setField(c,'ca',null)}rememberCapCol(c,k);refreshPanel()},
+capColReset:()=>{const c=sel&&clipById(sel);if(!c)return;if(S.capPal)delete S.capPal[c.cs];setField(c,'cc',null);setField(c,'ca',null);setField(c,'cbo',null);refreshPanel()},
 pos:v=>{const c=sel&&clipById(sel);if(!c)return;const tb=mediaById(c.mediaId).kind==='text'&&textBoxes.get(c.id),g=tb?{w:tb.w,h:tb.h}:ovGeom(c),wf=g.w/cv.width,hf=g.h/cv.height,mg=.04,ar=cv.width/cv.height,[r,col]=v;
   setField(c,'x',col==='l'?mg+wf/2:col==='r'?1-mg-wf/2:.5);setField(c,'y',r==='t'?mg*ar+hf/2:r==='b'?1-mg*ar-hf/2:.5)},
 capPos:v=>{const c=sel&&clipById(sel);if(!c)return;setField(c,'x',.5);setField(c,'y',+v);refreshPanel()},
@@ -1158,7 +1202,7 @@ dd.addEventListener('input',e=>{const el=e.target;
   if(el.id==='textLen'){const v=parseFloat(el.value);if(v>0)textLen=v;return}
   if(el.id==='fxDur'){fxDur=+el.value;setFill(el);dd.querySelector('[data-l=fxDur]').textContent=fxDur.toFixed(1)+'s';const c=sel&&clipById(sel);if(c&&c[fxSide])setField(c,fxSide,{...c[fxSide],d:fxDur});return}
   const c=sel&&clipById(sel);if(!c)return;
-  if(el.type==='color'&&el.dataset.k){setField(c,el.dataset.k,el.value);return}
+  if(el.type==='color'&&el.dataset.k){setField(c,el.dataset.k,el.value);rememberCapCol(c,el.dataset.k);return}
   if(el.dataset.mo){const fc=fxClip();if(!fc||!fc.motion)return;const mo={...fc.motion},k=el.dataset.mo;mo[k]=+el.value;if(k==='from'&&mo.to-mo.from<.1)mo.to=Math.min(cdur(fc),mo.from+.1);if(k==='to'&&mo.to-mo.from<.1)mo.from=Math.max(0,mo.to-.1);setField(fc,'motion',mo);setFill(el);syncMoLabels(fc);drawZPick();return}
   if(el.dataset.fun){const fc=fxClip();if(!fc||!fc.fun)return;setField(fc,'fun',{...fc.fun,str:+el.value});setFill(el);const l=dd.querySelector('[data-l=funstr]');if(l)l.textContent=pct(+el.value);return}
   if(el.dataset.gr){const fc=fxClip('grade');if(!fc)return;setField(fc,'grade',{...(fc.grade||GZ),[el.dataset.gr]:+el.value});setFill(el);const l=dd.querySelector(`[data-l="gr${el.dataset.gr}"]`);if(l)l.textContent=(+el.value>0&&el.dataset.gr!=='v'&&el.dataset.gr!=='bl'?'+':'')+el.value;return}
@@ -1182,13 +1226,21 @@ const pct=v=>Math.round(v*100)+'%',secs=v=>(+v).toFixed(1)+'s';
 const FMT={ts:pct,volume:pct,fadeIn:secs,fadeOut:secs,scale:pct,opacity:pct,fs:pct};
 const slider=(k,label,min,max,step,v,f)=>`<div class="fld"><label>${label}<b data-l="${k}">${f(v)}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"></div>`;
 const tog=(k,label,on)=>`<button class="tog${on?' on':''}" data-do="fld" data-k="${k}" aria-pressed="${on}">${label}<i></i></button>`;
-const CAPSTY=[['classic','Classic'],['box','Boxed'],['yellow','Yellow'],['pop','Pop'],['minimal','Minimal'],['glow','Glow']];
+const CAPSTY=[['classic','Classic'],['box','Boxed'],['yellow','Yellow'],['pop','Pop'],['minimal','Minimal'],['glow','Glow'],['pill','Pill'],['band','Banner']];
+const CSW=['#ffffff','#16151b','#ffd23f','#ff6b4a','#ff4767','#4fd69c','#4cc9f0','#8b7bff'];
 function clipPanel(){const c=sel&&clipById(sel);
   if(!c)return `<div class="pnl-h"><span class="dot">${ic('sliders',16)}</span><div><b>Clip</b><small>Nothing selected</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div><div class="empty-note">Click a clip on the timeline to change its sound, rotation, size, position or caption style. You can also double-click or right-click a clip.</div>`;
   const m=mediaById(c.mediaId),tr=trackById(c.trackId),kl=c.freeze!=null?'Freeze frame':{video:'Video',audio:tr.aud==='sfx'?'Sound effect':'Audio',image:'Image',caption:'Caption',text:'Text'}[m.kind];
   let h=`<div class="pnl-h" style="--tc:${tcol(tr)}"><span class="dot">${ic(m.kind==='image'?'image':ticon(tr),16)}</span><div><b title="${esc(clipName(c))}">${esc(clipName(c))}</b><small>${kl} on ${esc(tr.name)} · ${fmt(c.start)} – ${fmt(cend(c))}</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div><div class="pb">`;
   if(m.kind==='caption'){h+=`<div class="sec"><h4>Caption text</h4><textarea class="capt" data-capt="${c.id}" spellcheck="true" aria-label="Caption text">${esc(c.text)}</textarea><p class="hint">Fix any word here. Drag the caption on the video to move it.</p></div>
-    <div class="sec"><h4>Style</h4><div class="styles">${CAPSTY.map(([k,n])=>`<button class="st-${k}${c.cs===k?' on':''}" data-do="fld" data-k="cs" data-v="${k}"><b>Aa</b>${n}</button>`).join('')}</div></div>
+    <div class="sec"><h4>Style</h4><div class="styles">${CAPSTY.map(([k,n])=>{const fake={...c,cs:k,cc:c.cs===k?c.cc:null,ca:c.cs===k?c.ca:null};return `<button class="st-${k}${c.cs===k?' on':''}" style="--cc:${capCol(fake,'cc')};--ca:${hexA(capCol(fake,'ca'),k==='box'||k==='band'?.8:1)}" data-do="fld" data-k="cs" data-v="${k}"><b>Aa</b>${n}</button>`}).join('')}</div></div>
+    <div class="sec"><h4>Colors</h4>
+      <div class="fld"><label>Text color</label><div class="swatch">${CSW.map(v=>`<button data-do="fld" data-k="cc" data-v="${v}" class="${capCol(c,'cc')===v?'on':''}" style="background:${v}" aria-label="Text color ${v}"></button>`).join('')}<input type="color" data-k="cc" value="${capCol(c,'cc')}" aria-label="Custom text color"></div></div>
+      <div class="fld"><label>${capD(c).al} color</label><div class="swatch">${CSW.map(v=>`<button data-do="fld" data-k="ca" data-v="${v}" class="${capCol(c,'ca')===v?'on':''}" style="background:${v}" aria-label="${capD(c).al} color ${v}"></button>`).join('')}<input type="color" data-k="ca" value="${capCol(c,'ca')}" aria-label="Custom ${capD(c).al.toLowerCase()} color"></div></div>
+      ${['box','pill','band'].includes(c.cs)?slider('cbo',capD(c).al+' opacity',.1,1,.01,capBo(c),pct):''}
+      <button class="btn" data-do="capColReset" style="margin-top:2px">${ic('undo',14)}Reset ${esc((CAPSTY.find(x=>x[0]===c.cs)||CAPSTY[0])[1])} colors</button>
+      <p class="hint">Colors you pick are remembered for each style. Switch another caption to this style and it gets the same colors.</p></div>
+    <div class="sec"><h4>Font</h4><div class="fonts"><button data-do="fld" data-k="cf" data-v="auto" class="auto${!c.cf||c.cf==='auto'?' on':''}">Style default</button>${Object.entries(TFONTS).map(([k,[n,f]])=>`<button data-do="fld" data-k="cf" data-v="${k}" class="${c.cf===k?'on':''}" style="font:${f.replace('1em','16px')}" title="${n}">${n}</button>`).join('')}</div>${tog('cu','ALL CAPS',capU(c))}</div>
     <div class="sec"><h4>Size and place</h4>${slider('fs','Text size',.5,2.2,.05,c.fs,pct)}<div class="seg"><button data-do="capPos" data-v=".12">Top</button><button data-do="capPos" data-v=".5">Middle</button><button data-do="capPos" data-v=".86">Bottom</button></div></div>`}
   if(m.kind==='text')h+=textSection(c);
   if(m.kind==='image'||m.kind==='text'||c.freeze!=null){const L=cdur(c),fz=c.freeze!=null,tx=m.kind==='text';h+=`<div class="sec"><h4>${fz?'Freeze length':tx?'Text length':'Photo length'}</h4><div class="numin" style="margin-bottom:8px"><input type="number" id="lenNum" min="0.1" step="0.1" value="${L.toFixed(1)}" aria-label="Length in seconds"><b>seconds on screen</b></div><div class="fld"><input type="range" id="lenRange" min="0.5" max="30" step="0.1" value="${Math.min(30,L)}" aria-label="Length"></div><div class="seg">${[1,2,3,5,10].map(v=>`<button data-do="lenSet" data-v="${v}" class="${Math.abs(L-v)<.01?'on':''}">${v}s</button>`).join('')}</div><p class="hint">${fz?'How long the video holds on this frame before it carries on.':tx?'How long this text stays on screen.':'How long this photo stays on screen.'} Apply all sets every ${fz?'freeze frame':tx?'text':'photo'} to this length.</p></div>`}
@@ -1396,9 +1448,49 @@ function capKey(e,k){const n=(k==='arrowleft'?-1:1)*(e.shiftKey?10:1);if(!e.repe
 addEventListener('keyup',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&capPre){if(capDirty){pushHist(capPre);renderAll()}capPre=null;capDirty=false}});
 
 /* ================= sound effects folder ================= */
-const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Promise((res,rej)=>{try{const r=indexedDB.open('edited-it',1);r.onupgradeneeded=()=>r.result.createObjectStore('sfx',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.db},
-  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const x=db.transaction('sfx',mode),st=x.objectStore('sfx');const r=fn(st);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})},
-  all(){return this.tx('readonly',s=>s.getAll())},put(o){return this.tx('readwrite',s=>s.put(o))},del(id){return this.tx('readwrite',s=>s.delete(id))}};
+const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Promise((res,rej)=>{try{const r=indexedDB.open('edited-it',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of ['sfx','proj'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.db},
+  async tx(mode,fn,store='sfx'){const db=await this.open();return new Promise((res,rej)=>{const x=db.transaction(store,mode),st=x.objectStore(store);const r=fn(st);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})},
+  all(){return this.tx('readonly',s=>s.getAll())},put(o){return this.tx('readwrite',s=>s.put(o))},del(id){return this.tx('readwrite',s=>s.delete(id))},
+  pget(id){return this.tx('readonly',s=>s.get(id),'proj')},pput(o){return this.tx('readwrite',s=>s.put(o),'proj')},pdel(id){return this.tx('readwrite',s=>s.delete(id),'proj')},pkeys(){return this.tx('readonly',s=>s.getAllKeys(),'proj')}};
+
+/* ---------- project auto-save: the project and its media are kept on this computer and reopen next time ---------- */
+const SAVE_KEYS=['id','name','kind','duration','w','h','hidden'];
+let saveOK=true,saveLast='',saveBusy=false,restoring=false,mediaSaved=new Set();
+function setSaveSt(txt,tip){const el=$('#saveSt');if(!el)return;el.textContent=txt;if(tip)el.title=tip}
+function projJSON(){return JSON.stringify({v:1,name:S.name,aspect:S.aspect,master:S.master,tracks:S.tracks,clips:S.clips,wm:S.wm,capPal:S.capPal||null,
+  media:S.media.filter(m=>m.ready&&m.file).map(m=>Object.fromEntries(SAVE_KEYS.map(k=>[k,m[k]])))})}
+async function saveProject(force){if(!saveOK||restoring||saveBusy||busy==='export')return;const j=projJSON();if(!force&&j===saveLast)return;saveBusy=true;
+  try{setSaveSt('Saving…');
+    for(const m of S.media)if(m.ready&&m.file&&!mediaSaved.has(m.id)){await IDB.pput({id:'m:'+m.id,file:m.file});mediaSaved.add(m.id)}
+    await IDB.pput({id:'state',json:j,saved:Date.now()});saveLast=j;
+    const keep=new Set(S.media.map(m=>'m:'+m.id));for(const k of (await IDB.pkeys())||[])if(String(k).startsWith('m:')&&!keep.has(k)){await IDB.pdel(k);mediaSaved.delete(String(k).slice(2))}
+    setSaveSt('Saved','Your project saves itself on this computer and reopens where you left off')}
+  catch(e){const full=e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''));setSaveSt(full?'Not saved — disk full':'Not saved',full?'There isn’t enough free space on this computer to keep a copy of your media. Free up space and it will try again.':'Saving failed: '+(e&&e.message||e));saveOK=false;if(full)setTimeout(()=>{saveOK=true},60000)}
+  finally{saveBusy=false}}
+async function restoreProject(){let rec=null;try{rec=await IDB.pget('state')}catch(e){saveOK=false;setSaveSt('');return}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+  if(!rec||!rec.json){saveLast=projJSON();setSaveSt('Saved');return}
+  restoring=true;setSaveSt('Opening your project…');let o;try{o=JSON.parse(rec.json)}catch(e){restoring=false;return}
+  let missing=0;
+  for(const d of o.media||[]){let f=null;try{const r=await IDB.pget('m:'+d.id);f=r&&r.file}catch(e){}
+    if(!f){missing++;continue}const m=await createMedia(f,d);if(m){m.hidden=!!d.hidden;mediaSaved.add(m.id)}else missing++}
+  const have=new Set(S.media.map(m=>m.id));
+  S.name=o.name||'My video';$('#pname').value=S.name;S.tracks=o.tracks&&o.tracks.length?o.tracks:S.tracks;
+  S.clips=(o.clips||[]).filter(c=>c.mediaId==='__cap'||c.mediaId==='__text'||have.has(c.mediaId));S.wm=o.wm||{...WM0};S.capPal=o.capPal||undefined;
+  if(S.wm.mediaId&&!have.has(S.wm.mediaId))S.wm.mediaId=null;
+  if(o.master!=null){S.master=o.master;const mv=$('#master');if(mv){mv.value=o.master;setFill(mv);mv.dispatchEvent(new Event('input'))}}
+  if(o.aspect&&o.aspect!==S.aspect)applyAspect(o.aspect);packMain();sel=null;hist.length=0;redoSt.length=0;updUndo();setTime(0);renderAll();
+  restoring=false;saveLast=projJSON();setSaveSt('Saved');
+  if(S.clips.length)toast(missing?`Reopened your project. ${missing} file${missing>1?'s':''} couldn't be found.`:'Reopened your project where you left off')}
+async function newProject(){if(S.clips.length&&!(await confirmBox('Start a new project?','Your current project will be cleared from this computer. Export it first if you want to keep a copy of the video.','Start new')))return;
+  pause();for(const m of S.media)try{URL.revokeObjectURL(m.url)}catch(e){}
+  S.media=[];S.clips=[];S.tracks=[mkTrack('main','Main video'),mkTrack('overlay','Overlay 1'),mkTrack('caption','Captions'),mkTrack('audio','Music','music'),mkTrack('audio','Sound FX','sfx')];
+  S.wm={...WM0};S.capPal=undefined;S.name='My video';$('#pname').value=S.name;sel=null;msel.clear();draft=null;hist.length=0;redoSt.length=0;updUndo();
+  for(const r of RT.values())try{r.el&&r.el.pause()}catch(e){}RT.clear();
+  setTime(0);closeMenu();renderAll();await saveProject(true);toast('New project started')}
+setInterval(()=>saveProject(false),1500);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveProject(false)});
+addEventListener('pagehide',()=>saveProject(false));
 let sfxFolder=[],sfxSaved=true,sfxAudio=null;
 async function loadSfxFolder(){try{sfxFolder=(await IDB.all())||[];sfxFolder.sort((a,b)=>a.added-b.added)}catch(e){sfxSaved=false}}
 function sfxPanel(){return `<div class="pnl-h" style="--tc:${TCOL.sfx}"><span class="dot">${ic('folder',16)}</span><div><b>Sound effects folder</b><small>${sfxSaved?'Kept on this computer for next time':'Kept until you close the app'}</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div>
@@ -1421,14 +1513,14 @@ $('#sfxFile').addEventListener('change',e=>{const fs=[...e.target.files];e.targe
 /* ================= captions ================= */
 let capLang=(()=>{try{return localStorage.getItem('editedit.lang')}catch(e){return null}})()||navigator.language||'en-US';
 const LANGS=[['en-US','English (US)'],['en-GB','English (UK)'],['es-ES','Español'],['es-MX','Español (México)'],['fr-FR','Français'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-BR','Português (Brasil)'],['nl-NL','Nederlands'],['ja-JP','日本語'],['ko-KR','한국어'],['zh-CN','中文 (简体)'],['hi-IN','हिन्दी'],['ar-SA','العربية']];
-function capPanel(){const caps=trackClips(capTrack().id);const lang=LANGS.some(l=>l[0]===capLang)?capLang:'en-US';
+function capPanel(){const caps=allCaps(),multi=capTracks().length>1;const lang=LANGS.some(l=>l[0]===capLang)?capLang:'en-US';
   return `<div class="pnl-h" style="--tc:${TCOL.caption}"><span class="dot">${ic('cc',16)}</span><div><b>Captions</b><small>${caps.length?`${caps.length} caption${caps.length>1?'s':''} on the video`:'No captions yet'}</small></div><button class="tb" data-do="closePanel" aria-label="Close">${ic('x',16)}</button></div>
   <div class="pb"><div class="sec"><h4>Auto-captions</h4><div class="fld"><label for="capLang">Spoken language</label><select id="capLang">${LOCAL_ASR?`<option value="auto"${capLang==='auto'?' selected':''}>Detect automatically</option>`:''}${LANGS.map(([v,n])=>`<option value="${v}"${v===lang&&!(LOCAL_ASR&&capLang==='auto')?' selected':''}>${n}</option>`).join('')}</select></div>
   <label class="chk"><input type="checkbox" id="capReplace" checked> Replace the captions already there</label>
   ${LOCAL_ASR?`<label class="chk"><input type="checkbox" id="capAll"> Also listen to music and sound effects</label>`:''}
   <button class="btn pri full" data-do="capAuto">${ic('wand',16)}Generate captions</button><p class="hint">${LOCAL_ASR?'Speech is recognized right here on your computer. Nothing is uploaded and it works offline. Afterwards, fix any misheard words in the list below.':'Your video plays through once while it listens. Afterwards, fix any misheard words in the list below.'}</p></div>
   <div class="sec"><div class="row2"><button class="btn" data-do="capAdd">${ic('plus',15)}Add at playhead</button><button class="btn" data-do="capImport">${ic('import',15)}Import .srt</button></div></div>
-  ${caps.length?`<div class="sec"><h4>Edit captions</h4><div class="capl">${caps.map(c=>`<div class="capr"><button class="tm" data-do="capSeek" data-v="${c.id}" title="Go to this caption">${fmt1(c.start)}</button><input type="text" data-capt="${c.id}" value="${esc(c.text)}" spellcheck="true" aria-label="Caption at ${fmt1(c.start)}"><button class="tb" data-do="capStyle" data-v="${c.id}" title="Style, size and position">${ic('wand',14)}</button><button class="tb" data-do="capDel" data-v="${c.id}" title="Delete caption" aria-label="Delete caption">${ic('trash',14)}</button></div>`).join('')}</div>
+  ${caps.length?`<div class="sec"><h4>Edit captions</h4><div class="capl">${caps.map(c=>`<div class="capr"><button class="tm" data-do="capSeek" data-v="${c.id}" title="Go to this caption${multi?' · '+esc(trackById(c.trackId).name):''}">${fmt1(c.start)}${multi?`<small style="display:block;font-size:9px;opacity:.7">${capTracks().indexOf(trackById(c.trackId))+1}</small>`:''}</button><input type="text" data-capt="${c.id}" value="${esc(c.text)}" spellcheck="true" aria-label="Caption at ${fmt1(c.start)}"><button class="tb" data-do="capStyle" data-v="${c.id}" title="Style, size and position">${ic('wand',14)}</button><button class="tb" data-do="capDel" data-v="${c.id}" title="Delete caption" aria-label="Delete caption">${ic('trash',14)}</button></div>`).join('')}</div>
   <p class="hint">Drag captions on the video to move them, or drag their edges on the Captions line to retime them.</p></div>`:''}</div>`}
 function addCaptionHere(){const tr=capTrack();const start=q(t);const s=freeSpot(tr.id,2,start,null);if(s===null)return toast('No room for a caption here');let id;
   edit(()=>{const c=newCaption(s,s+2,'New caption');c.trackId=tr.id;S.clips.push(c);sel=id=c.id});setTime(s);refreshPanel();
@@ -1527,8 +1619,8 @@ async function makePeaks(m){try{const ab=await m.file.arrayBuffer();const oc=new
   const c0=buf.getChannelData(0),c1=buf.numberOfChannels>1?buf.getChannelData(1):null,stp=buf.sampleRate/PR,n=Math.ceil(buf.length/stp),p=new Float32Array(n);let mx=0;
   for(let i=0;i<n;i++){let v=0;const s=Math.floor(i*stp),e=Math.min(buf.length,Math.floor((i+1)*stp));for(let j=s;j<e;j+=3){const a=Math.abs(c0[j])+(c1?Math.abs(c1[j]):0);if(a>v)v=a}p[i]=v;if(v>mx)mx=v}
   if(mx>0)for(let i=0;i<n;i++)p[i]=Math.pow(p[i]/mx,.8);m.peaks=p}catch(e){}}
-async function createMedia(f){const kind=kindOf(f);if(!kind){toast(`Skipped ${f.name}: not a video, audio or image file`);return null}
-  const m={id:uid(),name:f.name.replace(/\.[^.]+$/,'')||f.name,kind,url:URL.createObjectURL(f),file:f,duration:0,w:0,h:0,thumbs:[],peaks:null,poster:null,ready:false,hidden:false};
+async function createMedia(f,saved){const kind=(saved&&saved.kind)||kindOf(f);if(!kind){toast(`Skipped ${f.name}: not a video, audio or image file`);return null}
+  const m={id:(saved&&saved.id)||uid(),name:(saved&&saved.name)||f.name.replace(/\.[^.]+$/,'')||f.name,kind,url:URL.createObjectURL(f),file:f,duration:0,w:0,h:0,thumbs:[],peaks:null,poster:null,ready:false,hidden:false};
   try{await loadMeta(m)}catch(e){URL.revokeObjectURL(m.url);toast(`Couldn't open ${f.name}. Try MP4 or WebM video, MP3, WAV or M4A audio.`);return null}
   m.ready=true;S.media.push(m);
   (async()=>{if(m.kind==='video')await makeThumbs(m);if(m.kind==='audio')await makePeaks(m);renderTimeline();if(trimOn){tpFor=null;renderTrim()}if(openName==='file')refreshPanel()})();return m}
@@ -1549,37 +1641,68 @@ addEventListener('drop',e=>{e.preventDefault();hideDropbar();if(hasFiles(e)&&!bu
   if(dragMediaId&&e.target.closest&&e.target.closest('#stage')){const m=mediaById(dragMediaId);dragMediaId=null;if(m)addToTimeline(m)}});
 
 /* ================= export ================= */
-let rec=null,progCancel=false,expBlob=null,expURL=null,expName='',expRes=1080,expFmt=null,progD=0;
-function pickMimes(){const MR=window.MediaRecorder;if(!MR||!MR.isTypeSupported)return{};const f=l=>l.find(x=>{try{return MR.isTypeSupported(x)}catch(e){return false}});
-  return{mp4:f(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4']),webm:f(['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])}}
+let rec=null,progCancel=false,expBlob=null,expURL=null,expName='',expRes=1080,expFmt=null,progD=0,expEnd=0,expParts=[],expSplit='0',expSplitN=45,expPart=null;
+const QUAL=[[720,'720p HD'],[1080,'1080p Full HD'],[1440,'1440p 2K'],[2160,'2160p 4K']],BITS={720:7e6,1080:12e6,1440:24e6,2160:45e6};
+function pickMimes(res){const MR=window.MediaRecorder;if(!MR||!MR.isTypeSupported)return{};const f=l=>l.find(x=>{try{return MR.isTypeSupported(x)}catch(e){return false}});
+  return{mp4:f([...(res>1080?['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.640032,mp4a.40.2']:[]),'video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4']),webm:f(['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])}}
 const safeName=()=>(($('#expNameIn').value||S.name||'My video').replace(/\.(mp4|webm)$/i,'').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'My video');
 function step(s){document.querySelectorAll('[data-step]').forEach(x=>x.classList.toggle('on',x.dataset.step===s))}
+function resDims(short){const [a,b]=AR[S.aspect];return a>=b?[Math.round(short*a/b/2)*2,short]:[short,Math.round(short*b/a/2)*2]}
+const resOK={};
+async function canRecord(short,fmt){const key=short+fmt+S.aspect;if(key in resOK)return resOK[key];let ok=true;const [w,h]=resDims(short);
+  try{const c=document.createElement('canvas');c.width=w;c.height=h;if(!c.getContext('2d'))ok=false}catch(e){ok=false}
+  if(ok&&short>1080&&window.VideoEncoder&&VideoEncoder.isConfigSupported){try{const cands=fmt==='mp4'?['avc1.640033','avc1.4d0033']:['vp09.00.51.08','vp8'];ok=false;for(const codec of cands){const r=await VideoEncoder.isConfigSupported({codec,width:w,height:h,framerate:30,bitrate:BITS[short]});if(r&&r.supported){ok=true;break}}}catch(e){ok=true}}
+  return resOK[key]=ok}
+function srcShort(){let m=0;for(const c of S.clips){const md=mediaById(c.mediaId);if(md&&(md.kind==='video'||md.kind==='image')&&md.w&&md.h){const cr=c.crop||ZC;m=Math.max(m,Math.round(Math.min(md.w*(1-cr.l-cr.r),md.h*(1-cr.t-cr.b))))}}return m}
+async function renderQual(){const el=$('#expQ'),fmt=expFmt||'mp4',src=srcShort();const av={};for(const [r] of QUAL)av[r]=r<=1080||await canRecord(r,fmt);
+  if(!av[expRes])expRes=1080;
+  el.innerHTML=QUAL.map(([r,l])=>`<button data-v="${r}" class="${r===expRes?'on':''}"${av[r]?'':' disabled title="Your computer can’t record this size"'}>${l.replace(' ','<br>')}</button>`).join('');
+  const [w,h]=resDims(expRes),n=[];n.push(`${w} × ${h} pixels.`);
+  if(!av[2160])n.push('4K isn’t available on this computer.');
+  if(src&&expRes>src)n.push(`Your clips are ${src}p, so this is upscaled.`);
+  if(expRes>1080)n.push('Big sizes need a fast computer. If the result looks choppy, pick a smaller size.');
+  $('#expQNote').textContent=n.join(' ')}
+function splitLen(){if(expSplit==='custom')return Math.max(3,+expSplitN||0);return parseInt(expSplit)||0}
+function splitPlan(){const D=projDur(),L=splitLen();if(!L||D<=L+0.05)return[[0,D]];const n=Math.ceil(D/L-1e-6),len=D/n,out=[];for(let i=0;i<n;i++)out.push([q(i*len),i===n-1?D:q((i+1)*len)]);return out}
+function updSplitNote(){$('#expSplitC').style.display=expSplit==='custom'?'':'none';const L=splitLen(),D=projDur(),p=splitPlan();
+  $('#expSplitNote').textContent=!L?'Saves the whole video as one file.':p.length<2?`Your video is ${fmtDur(D)}, which already fits in one ${L}s part.`:`Makes ${p.length} files of about ${fmtDur(p[0][1]-p[0][0])} each, numbered in order, so none is cut off by the ${L}s limit.`;
+  const tot=D;$('#expNote').textContent=`Your ${fmtDur(tot)} video plays through once while it records, so this takes about ${tot<60?Math.ceil(tot)+' seconds':Math.ceil(tot/60)+' minute'+(tot>60?'s':'')}${p.length>1?` (${p.length} parts, one after another)`:''}. Keep this window open and in front until it finishes.`}
+$('#expSplit').addEventListener('change',e=>{expSplit=e.target.value;updSplitNote()});
+$('#expSplitN').addEventListener('input',e=>{expSplitN=+e.target.value;updSplitNote()});
 function openExport(){if(busy)return;if(!S.clips.length)return toast('Add a clip to the timeline first');closeMenu();closeCtx();pause();
   const mm=pickMimes();if(!mm.mp4&&!mm.webm)return info("Can't export here","This window can't record video files.");
   if(!expFmt||!mm[expFmt])expFmt=mm.mp4?'mp4':'webm';
   $('#expF').innerHTML=['mp4','webm'].filter(k=>mm[k]).map(k=>`<button data-v="${k}" class="${k===expFmt?'on':''}">${k==='mp4'?(mm.mp4.includes('avc1')?'MP4 (H.264)':'MP4'):'WebM'}</button>`).join('');
-  $('#expNameIn').value=S.name||'My video';const D=projDur();
-  $('#expNote').textContent=`Your ${fmtDur(D)} video plays through once while it records, so this takes about ${D<60?Math.ceil(D)+' seconds':Math.ceil(D/60)+' minute'+(D>60?'s':'')}. Keep this window open and in front until it finishes.`;
+  $('#expNameIn').value=S.name||'My video';$('#expSplit').value=expSplit;$('#expSplitN').value=expSplitN;updSplitNote();renderQual();
   step('opts');$('#modal').classList.add('on');$('#expNameIn').focus()}
-$('#expQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;expRes=+b.dataset.v;$('#expQ').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
-$('#expF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;expFmt=b.dataset.v;$('#expF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#expQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;expRes=+b.dataset.v;renderQual()});
+$('#expF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;expFmt=b.dataset.v;$('#expF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderQual()});
 async function waitReady(){const until=performance.now()+2500;while(performance.now()<until){const act=S.clips.filter(c=>active(c)&&['video','audio'].includes(mediaById(c.mediaId)?.kind));if(act.every(c=>{const el=rt(c).el;return el.readyState>=3&&!el.seeking}))break;await new Promise(r=>setTimeout(r,50))}await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
 async function startExport(){
-  const mm=pickMimes(),mime=mm[expFmt]||mm.mp4||mm.webm,ext=mime.includes('mp4')?'mp4':'webm';expName=safeName()+'.'+ext;
+  const mm=pickMimes(expRes),mime=mm[expFmt]||mm.mp4||mm.webm,ext=mime.includes('mp4')?'mp4':'webm',base=safeName(),plan=splitPlan();
   ensureAudio();if(actx)try{await actx.resume()}catch(e){}
-  progD=projDur();busy='export';progCancel=false;sel=null;cropMode=false;closeMenu();renderAll();$('#progT').textContent='Exporting…';step('prog');$('#expBar').style.width='0';$('#expTxt').textContent='Getting ready…';
-  setRes(expRes);setTime(0);syncMedia();await waitReady();if(progCancel)return endExport(null);
-  const vt=cv.captureStream(30).getVideoTracks()[0],tracks=[vt];if(expDest)tracks.push(...expDest.stream.getAudioTracks());
-  const chunks=[];try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:expRes>=1080?12e6:7e6,audioBitsPerSecond:192000})}catch(e){toast("Couldn't start recording: "+e.message);vt.stop();return endExport(null)}
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const stopped=new Promise(r=>rec.onstop=r);if(monG)monG.gain.value=$('#expListen').checked?1:0;
-  rec.start(1000);play();await stopped;vt.stop();endExport(chunks,mime)}
+  busy='export';progCancel=false;sel=null;cropMode=false;closeMenu();renderAll();$('#progT').textContent='Exporting…';step('prog');$('#expBar').style.width='0';$('#expTxt').textContent='Getting ready…';
+  setRes(expRes);if(monG)monG.gain.value=$('#expListen').checked?1:0;const parts=[];
+  for(let i=0;i<plan.length&&!progCancel;i++){const [a,b]=plan[i];expPart=plan.length>1?{i,n:plan.length,a}:null;progD=b-a;expEnd=b;
+    pause();setTime(a);syncMedia();await waitReady();if(progCancel)break;
+    const vt=cv.captureStream(30).getVideoTracks()[0],tracks=[vt];if(expDest)tracks.push(...expDest.stream.getAudioTracks());
+    const chunks=[];try{rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:BITS[expRes]||12e6,audioBitsPerSecond:192000})}catch(e){toast("Couldn't start recording: "+e.message);vt.stop();break}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);rec.start(1000);play();await stopped;vt.stop();
+    if(!chunks.length&&!progCancel){toast('Nothing was recorded. Please try again.');break}
+    parts.push({blob:new Blob(chunks,{type:mime.split(';')[0]}),name:plan.length>1?`${base} - part ${i+1} of ${plan.length}.${ext}`:`${base}.${ext}`,dur:b-a})}
+  endExport(parts.length===plan.length?parts:null)}
 function finishExport(){if(rec&&rec.state==='recording')rec.stop()}
-function endExport(chunks,mime){busy=null;rec=null;if(monG)monG.gain.value=1;pause();setRes(PREV);setTime(0);tlScroll.scrollLeft=0;
-  if(!chunks||progCancel||!chunks.length){$('#modal').classList.remove('on');if(progCancel)toast('Export cancelled');else if(chunks)toast('Nothing was recorded. Please try again.');return}
-  expBlob=new Blob(chunks,{type:mime.split(';')[0]});if(expURL)URL.revokeObjectURL(expURL);expURL=URL.createObjectURL(expBlob);
-  $('#expVid').src=expURL;$('#expInfo').textContent=`${expName} · ${(expBlob.size/1048576).toFixed(1)} MB · ${expRes}p`;step('done')}
-function updProg(){if(busy==='asr'){const el=(performance.now()-asrT0)/1000;$('#expBar').style.width=Math.min(96,el/asrEst*100)+'%';$('#expTxt').textContent=`${asrStatus} ${Math.floor(el)}s`;return}if(!progD)return;$('#expBar').style.width=clamp(t/progD*100,0,100)+'%';$('#expTxt').textContent=busy==='caption'?(capLive?`Hearing: “${capLive}”`:`${fmt1(t)} of ${fmt1(progD)} · ${capRes.length} line${capRes.length===1?'':'s'} heard`):`${fmt1(t)} of ${fmt1(progD)} recorded`}
+function showPart(i){const p=expParts[i];if(!p)return;expBlob=p.blob;expName=p.name;if(expURL)URL.revokeObjectURL(expURL);expURL=URL.createObjectURL(p.blob);$('#expVid').src=expURL;$('#expParts').querySelectorAll('.pr').forEach((x,j)=>x.classList.toggle('on',j===i))}
+function endExport(parts){busy=null;rec=null;expPart=null;expEnd=0;if(monG)monG.gain.value=1;pause();setRes(PREV);setTime(0);tlScroll.scrollLeft=0;
+  if(!parts||progCancel||!parts.length){$('#modal').classList.remove('on');if(progCancel)toast('Export cancelled');return}
+  expParts=parts;const multi=parts.length>1,mb=parts.reduce((s,p)=>s+p.blob.size,0)/1048576,[w,h]=resDims(expRes);
+  $('#expParts').innerHTML=multi?parts.map((p,i)=>`<div class="pr" data-part="${i}"><span>${esc(p.name)}</span><small>${fmtDur(p.dur)} · ${(p.blob.size/1048576).toFixed(1)} MB</small><button class="tb" data-x="savePart" data-v="${i}" title="Save this part" aria-label="Save ${esc(p.name)}">${ic('import',14)}</button></div>`).join(''):'';
+  $('#expSave').textContent=multi?`Save all ${parts.length} parts`:'Save video';
+  showPart(0);$('#expInfo').textContent=multi?`${parts.length} story parts · ${mb.toFixed(1)} MB in all · ${w}×${h}. Tap a part to preview it.`:`${expName} · ${mb.toFixed(1)} MB · ${w}×${h}`;step('done')}
+$('#expParts').addEventListener('click',e=>{if(e.target.closest('[data-x]'))return;const r=e.target.closest('.pr');if(r)showPart(+r.dataset.part)});
+async function saveAllParts(){for(const p of expParts){await saveBlob(p.blob,p.name);await new Promise(r=>setTimeout(r,700))}}
+function updProg(){if(busy==='asr'){const el=(performance.now()-asrT0)/1000;$('#expBar').style.width=Math.min(96,el/asrEst*100)+'%';$('#expTxt').textContent=`${asrStatus} ${Math.floor(el)}s`;return}if(!progD)return;$('#expBar').style.width=clamp((t-(expPart?expPart.a:0))/progD*100,0,100)+'%';$('#expTxt').textContent=busy==='caption'?(capLive?`Hearing: “${capLive}”`:`${fmt1(t)} of ${fmt1(progD)} · ${capRes.length} line${capRes.length===1?'':'s'} heard`):(expPart?`Part ${expPart.i+1} of ${expPart.n} · `:'')+`${fmt1(t-(expPart?expPart.a:0))} of ${fmt1(progD)} recorded`}
 let dlP=null;const getDownloads=()=>dlP||(dlP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null));
 async function saveBlob(blob,name){const dl=await getDownloads();
   if(dl){try{await dl.save({filename:name,data:blob});toast(`Saved ${name}`);return}catch(e){const code=e&&e.code;if(code==='declined')return toast('Save cancelled');if(code==='rate_limited')return toast('One moment, then press Save again');if(code==='host_unavailable')return toast('This app can’t save files here. Open it on a computer to save.');if(code&&!['unavailable','not_granted','capability_disabled','capability_removed'].includes(code))return toast("Couldn't save: "+(e.message||code))}}
@@ -1587,8 +1710,9 @@ async function saveBlob(blob,name){const dl=await getDownloads();
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close'){$('#expVid').pause();$('#modal').classList.remove('on')}
   if(x==='go')startExport();
-  if(x==='cancel'){progCancel=true;if(busy==='export'){if(rec&&rec.state==='recording')rec.stop();else endExport(null)}else if(busy==='caption')finishCaption(true);else if(busy==='asr')cancelAsr()}
-  if(x==='save'&&expBlob)saveBlob(expBlob,expName);
+  if(x==='cancel'){progCancel=true;if(busy==='export'){if(rec&&rec.state==='recording')rec.stop()}else if(busy==='caption')finishCaption(true);else if(busy==='asr')cancelAsr()}
+  if(x==='save'&&expParts.length){if(expParts.length>1)saveAllParts();else saveBlob(expParts[0].blob,expParts[0].name)}
+  if(x==='savePart'){const p=expParts[+b.dataset.v];if(p)saveBlob(p.blob,p.name)}
   if(x==='cfYes'||x==='cfNo'){$('#modal').classList.remove('on');if(cfRes){cfRes(x==='cfYes');cfRes=null}}});
 
 /* ================= misc UI ================= */
@@ -1646,8 +1770,8 @@ getDownloads();
 /* ================= boot ================= */
 try{const th=JSON.parse(localStorage.getItem('editedit.theme')||'null');applyTheme(th&&th.bg&&th.acc?th:{...PRESETS.default,preset:'default'})}catch(e){applyTheme({...PRESETS.default,preset:'default'})}
 try{const h=+localStorage.getItem('editedit.tlh');if(h>=200)document.documentElement.style.setProperty('--tlh',Math.min(h,innerHeight-320)+'px')}catch(e){}
-setFill(master);setRes(PREV);updPlay();renderAll();loadSfxFolder();requestAnimationFrame(tick);
-window.__edited={autoCaption,get LOCAL_ASR(){return LOCAL_ASR},S,get t(){return t},setTime,play,pause,split,del,copySel,paste,duplicate,markIn,markOut,cutSection,undo,redo,addToTimeline,importFiles,select,get sel(){return sel},openMenu,closeMenu,get busy(){return busy},get expBlob(){return expBlob},projDur,nudge,edge,applyTheme,buildCaptions,addToFolder,get sfxFolder(){return sfxFolder},get draft(){return draft},openTrim,get cropMode(){return cropMode},mainTransitionAt,get pps(){return pps},get msel(){return msel},freezeFrame,setLen,addText,get textBoxes(){return textBoxes}};
+setFill(master);setRes(PREV);updPlay();renderAll();loadSfxFolder();requestAnimationFrame(tick);restoreProject();
+window.__edited={get expParts(){return expParts},selCaps,capTrackAct,splitPlan,autoCaption,get LOCAL_ASR(){return LOCAL_ASR},S,get t(){return t},setTime,play,pause,split,del,copySel,paste,duplicate,markIn,markOut,cutSection,undo,redo,addToTimeline,importFiles,select,get sel(){return sel},openMenu,closeMenu,get busy(){return busy},get expBlob(){return expBlob},projDur,nudge,edge,applyTheme,buildCaptions,addToFolder,get sfxFolder(){return sfxFolder},get draft(){return draft},openTrim,get cropMode(){return cropMode},mainTransitionAt,get pps(){return pps},get msel(){return msel},freezeFrame,setLen,addText,get textBoxes(){return textBoxes}};
 }
 </script>
 </body>

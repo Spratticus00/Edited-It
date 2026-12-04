@@ -50,9 +50,10 @@ To uninstall, use **Settings → Apps** on Windows, or drag the app from Applica
 
 ## Good to know
 
-- **Saving work:** projects aren't saved yet. Export your video before closing the app.
+- **Saving work:** your project saves itself as you edit (look for **Saved** next to the project name) and reopens where you left off. The app keeps its own copy of your media, so moving or deleting the original files is fine. **File → New project** starts fresh.
+- **Two captions at once:** select captions and choose **Edit → Captions track** to put them on their own line. Each line shows on the video at the same time.
 - **Auto-captions** run on your own computer with the open-source [Whisper](https://github.com/openai/whisper) speech model (base size), so nothing is uploaded and they work offline. A minute of video usually takes well under a minute. Accuracy is good for clear speech; fix any misheard words in **Captions** afterwards.
-- **Exports** run in real time: a 2-minute video takes about 2 minutes. Keep the window open until it finishes.
+- **Exports** run in real time: a 2-minute video takes about 2 minutes. Keep the window open until it finishes. You can export at 720p up to 4K (2160p) when your computer supports it, and split the video into story-length parts for Instagram, Facebook, Snapchat or WhatsApp (60s each) or any length you choose.
 - **Video formats:** MP4 (H.264), WebM and most MOV files open fine. Some iPhone videos recorded in HEVC may not import on Windows.
 
 ## Build it yourself

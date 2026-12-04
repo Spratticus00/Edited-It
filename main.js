@@ -110,8 +110,39 @@ function buildMenu() {
   ]));
 }
 
+// Story exports arrive as "Name - part 1 of 3.mp4", "Name - part 2 of 3.mp4" ...
+// Ask where to save part 1 only, then put the remaining parts next to it.
+let partsDir = null, skipBase = null;
+function handleDownloads() {
+  const { session, dialog } = require('electron');
+  session.defaultSession.on('will-download', (_e, item, contents) => {
+    const name = item.getFilename();
+    const m = / - part (\d+) of (\d+)\.[a-z0-9]+$/i.exec(name);
+    if (!m) return; // single files: normal Save dialog
+    const part = +m[1], total = +m[2], base = name.slice(0, m.index);
+    if (part > 1 && skipBase === base) { item.cancel(); return; }
+    if (part === 1) skipBase = null;
+    if (part === 1 || !partsDir) {
+      const win = BrowserWindow.fromWebContents(contents) || BrowserWindow.getFocusedWindow();
+      const ext = path.extname(name).slice(1);
+      const chosen = dialog.showSaveDialogSync(win, {
+        title: `Save ${total} story parts`,
+        buttonLabel: 'Save all parts',
+        defaultPath: path.join(partsDir || app.getPath('videos'), name),
+        filters: [{ name: 'Video', extensions: [ext] }],
+      });
+      if (!chosen) { partsDir = null; skipBase = base; item.cancel(); return; }
+      partsDir = path.dirname(chosen);
+      item.setSavePath(part === 1 ? chosen : path.join(partsDir, name));
+      return;
+    }
+    item.setSavePath(path.join(partsDir, name));
+  });
+}
+
 app.whenReady().then(() => {
   serveApp();
+  handleDownloads();
   buildMenu();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
