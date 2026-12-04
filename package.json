@@ -1,0 +1,49 @@
+{
+  "name": "edited-it",
+  "productName": "Edited It",
+  "version": "1.0.0",
+  "description": "A simple, friendly video editor for Mac and Windows.",
+  "main": "main.js",
+  "author": "Spratticus00",
+  "license": "MIT",
+  "homepage": "https://github.com/Spratticus00/edited-it",
+  "repository": "github:Spratticus00/edited-it",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.spratticus00.editedit",
+    "productName": "Edited It",
+    "copyright": "Copyright © 2026 Spratticus00",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*", "build/icon.png", "package.json"],
+    "mac": {
+      "category": "public.app-category.video",
+      "icon": "build/icon.png",
+      "identity": null,
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "artifactName": "Edited-It-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": { "title": "Edited It ${version}" },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Edited-It-${version}-windows-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Edited It"
+    }
+  }
+}

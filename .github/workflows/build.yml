@@ -1,0 +1,76 @@
+name: Build desktop apps
+
+# Runs when you push a version tag (for example v1.0.0), or by hand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac
+            files: dist/*.dmg
+          - os: windows-latest
+            target: --win
+            files: dist/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Bundle the text-overlay fonts (open-licensed Google Fonts)
+        shell: bash
+        run: |
+          base=https://raw.githubusercontent.com/google/fonts/main
+          get() { curl -fsSL -o "app/fonts/$1" "$base/$2" || echo "::warning::Could not download $1; the app will fall back to a system font."; }
+          get BebasNeue.ttf ofl/bebasneue/BebasNeue-Regular.ttf
+          get Pacifico.ttf ofl/pacifico/Pacifico-Regular.ttf
+          get PermanentMarker.ttf apache/permanentmarker/PermanentMarker-Regular.ttf
+          get PlayfairDisplay.ttf "ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+          get Fredoka.ttf "ofl/fredoka/Fredoka%5Bwdth,wght%5D.ttf"
+          ls -la app/fonts
+
+      - run: npm install
+
+      - name: Build installer (unsigned)
+        run: npx electron-builder ${{ matrix.target }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: installer-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: installers
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Edited It ${{ github.ref_name }}
+          files: installers/*
+          body: |
+            **Download the file for your computer below.**
+
+            - **Mac with Apple chip (M1 or newer):** `Edited-It-…-mac-arm64.dmg`
+            - **Mac with Intel chip:** `Edited-It-…-mac-x64.dmg`
+            - **Windows:** `Edited-It-…-windows-setup.exe`
+
+            These builds aren't code-signed, so your computer will warn you the first time. See the [install steps](https://github.com/${{ github.repository }}#install) for how to open it.
