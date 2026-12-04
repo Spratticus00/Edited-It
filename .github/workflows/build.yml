@@ -32,7 +32,7 @@ jobs:
 
   speech-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -42,18 +42,21 @@ jobs:
       - run: bash scripts/prepare-assets.sh
       - name: Make a test clip with a speech synthesizer
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          # man-db's trigger makes apt very slow on hosted runners
+          sudo rm -f /var/lib/man-db/auto-update
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends espeak-ng ffmpeg xvfb
           espeak-ng -s 140 -w app/speech.wav "Hello and welcome to my summer trip video. Today we are going to the beach."
       - name: Install a headless browser
         run: |
           npm install --no-save playwright@1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Recognize the test clip on-device (browser)
+        timeout-minutes: 8
         run: node scripts/asr-smoke.mjs
 
       - name: Caption a test video inside the real desktop app
+        timeout-minutes: 8
         run: |
-          sudo apt-get install -y -qq ffmpeg xvfb
           ffmpeg -loglevel error -y -f lavfi -i color=c=black:s=640x360:r=30 -i app/speech.wav -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac app/speech.mp4
           EDITED_SELFTEST=1 timeout 300 xvfb-run -a npx electron . --no-sandbox 2>&1 | tee selftest.log
           grep -q 'SELFTEST {"ok":true' selftest.log

@@ -168,7 +168,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 .corner span{flex:1;font-size:11.5px;font-weight:700;color:var(--dim);padding-left:6px}
 .corner button{width:26px;height:24px;flex:none;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
 .corner button:hover{background:var(--p3);color:var(--ink)}
-.rlane{flex:1;position:relative;cursor:grab}
+.rlane{flex:1;position:relative;cursor:pointer}
 #ruler{position:sticky;left:176px;display:block}
 #phK{position:absolute;top:4px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;z-index:8!important;background:var(--ink);box-shadow:0 1px 5px #000a,0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent);cursor:ew-resize;z-index:2;touch-action:none}
 #phK::after{content:"";position:absolute;left:7px;top:15px;width:2px;height:14px;background:var(--ink)}
@@ -935,7 +935,7 @@ rlane.addEventListener('pointerdown',e=>{if(e.button!==0||busy||e.target===phK)r
   if(e.shiftKey){const tAt=ev=>q(clamp((ev.clientX-rlane.getBoundingClientRect().left)/pps,0,projDur()));const a=tAt(e);marks={a,b:a};updRange();
     const mv=ev=>{const b=tAt(ev);marks={a:Math.min(a,b),b:Math.max(a,b)};updRange()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(marks.b-marks.a<FR)marks={a:null,b:null};updRange();refreshPanel()};
     addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
-  pan(e,'ruler')});
+  scrub(e)});
 rowsEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const tr=trackById(b.closest('.row').dataset.t);if(!tr)return;
   if(b.dataset.a==='tmute')edit(()=>{tr.muted=!tr.muted});
   if(b.dataset.a==='tdel'){const n=S.clips.filter(c=>c.trackId===tr.id).length;edit(()=>{S.clips=S.clips.filter(c=>c.trackId!==tr.id);S.tracks=S.tracks.filter(x=>x!==tr);if(sel&&!clipById(sel))sel=null});toast(`Removed ${tr.name}${n?` and its ${n} clip${n>1?'s':''}`:''}. Ctrl+Z brings it back.`)}});
